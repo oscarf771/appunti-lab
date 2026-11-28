@@ -16,8 +16,9 @@ export type Quadro = {
   percentuale_iva: string;
 };
 
-type Elemento = Campo | Quadro
-  | { tipo: "fisso"; id: string; testo: string }
+export type ParteFissa = { tipo: "fisso"; id: string; testo: string };
+
+type Elemento = Campo | Quadro | ParteFissa
   | { tipo: "firme"; id: string; colonne: string[] }
   | { tipo: "azioni"; id: string; etichetta: string; campi: Campo[]; minimo: number };
 
@@ -56,6 +57,7 @@ export type Compilazione = {
   valori: Valori;
   azioni: Record<string, Valori[]>;
   quadro_economico?: DatiQuadro;
+  testi_fissi?: Valori;
 };
 
 const radice = "/api/formati";
