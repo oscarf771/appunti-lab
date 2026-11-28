@@ -352,6 +352,25 @@ def test_api_docx(tmp_path: Path) -> None:
     assert errata.status_code == 422
 
 
+def test_api_anteprima(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from base64 import b64decode
+
+    def renderizza(docx: bytes) -> tuple[bytes, list[bytes]]:
+        assert "Zeno Inventato" in _testo_docx(docx)
+        return b"%PDF-prova", [b"pagina 1", b"pagina 2"]
+
+    monkeypatch.setattr("app.formati.api.crea_anteprima", renderizza)
+    risposta = _client(tmp_path).post(
+        "/api/formati/accompagnamento_educativo/anteprima",
+        json=_accompagnamento().model_dump(mode="json"),
+    )
+    assert risposta.status_code == 200
+    assert risposta.headers["cache-control"] == "no-store"
+    anteprima = risposta.json()
+    assert b64decode(anteprima["pdf"]) == b"%PDF-prova"
+    assert [b64decode(p) for p in anteprima["pagine"]] == [b"pagina 1", b"pagina 2"]
+
+
 def test_api_verifica(tmp_path: Path) -> None:
     c = _client(tmp_path)
     r = c.post("/api/formati/accompagnamento_educativo/verifica", json={"formato_id": "accompagnamento_educativo"})
