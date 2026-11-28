@@ -71,7 +71,7 @@ I test riproducono al centesimo il quadro di «Educativo Limited Edition 2026» 
 
 ### Generazione del DOCX
 
-`genera_docx()` costruisce il documento **in memoria** e restituisce i byte: non scrive su disco e non tocca l'archivio di Appunti. Nelle proprietà del file finiscono solo il nome del format e "Appunti Lab", mai nomi di persone. Il logo del Comune non è ancora incluso.
+`genera_docx()` costruisce il documento **in memoria** e restituisce i byte: non scrive su disco e non tocca l'archivio di Appunti. Nelle proprietà del file finiscono solo il nome del format e "Appunti Lab", mai nomi di persone. Una parte fissa può avere un'immagine (campo `immagine`, file PNG o JPG in `backend/app/formati/immagini/`): l'intestazione del format di accompagnamento mostra lo stemma del Comune.
 
 Da riga di comando (dalla cartella `backend/`), senza avviare il server:
 

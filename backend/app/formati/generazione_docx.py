@@ -17,6 +17,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Mm, Pt, RGBColor
 from docx.table import _Cell
 
+from .libreria import CARTELLA_IMMAGINI
 from .modello import (
     SEGNAPOSTO_DA_DEFINIRE,
     Azioni,
@@ -116,6 +117,11 @@ def _scrivi_testo(contenitore, testo: str, allineamento=None, grassetto: bool = 
 
 def _parte_fissa(doc: DocumentoDocx, el: ParteFissa) -> None:
     allinea = _ALLINEAMENTI.get(el.allineamento or "")
+    if el.immagine:
+        p = doc.add_paragraph()
+        p.alignment = allinea if allinea is not None else WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(4)
+        p.add_run().add_picture(str(CARTELLA_IMMAGINI / el.immagine), height=Mm(el.altezza_immagine_mm))
     for riga in _paragrafi(el.testo):
         p = doc.add_paragraph()
         run = p.add_run(riga)

@@ -47,6 +47,9 @@ class ParteFissa(_Base):
     stile: Literal["intestazione", "titolo", "paragrafo", "nota"] = "paragrafo"
     grassetto: bool = False
     allineamento: Allineamento | None = None
+    # Immagine fissa sopra il testo (es. lo stemma del Comune), file in ``formati/immagini/``.
+    immagine: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_-]*\.(png|jpg|jpeg)$")
+    altezza_immagine_mm: int = Field(default=22, ge=5, le=80)
 
 
 class Campo(_Base):

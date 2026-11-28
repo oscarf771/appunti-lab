@@ -8,7 +8,7 @@
   "obbligatorio": true,
   "versione": 1,
   "elementi": [
-    {"tipo": "fisso", "id": "intestazione", "stile": "intestazione", "testo": "COMUNE DI SAN PIETRO IN CARIANO\nPROVINCIA DI VERONA"},
+    {"tipo": "fisso", "id": "intestazione", "stile": "intestazione", "immagine": "stemma-san-pietro-in-cariano.png", "testo": "COMUNE DI SAN PIETRO IN CARIANO\nPROVINCIA DI VERONA"},
     {"tipo": "fisso", "id": "contatti_ente", "stile": "nota", "testo": "V. Chopin, n° 3 · Tel. 045-6832111 · Fax 045-6801268 · P. I. 00261520233\nwww.comune.sanpietroincariano.vr.it · protocollo@comune.sanpietroincariano.vr.it · PEC: sanpietroincariano.vr@cert.ip-veneto.net"},
     {"tipo": "fisso", "id": "titolo", "stile": "titolo", "testo": "PROGETTO DI ACCOMPAGNAMENTO EDUCATIVO"},
 

@@ -19,13 +19,14 @@ from app.config import Impostazioni
 from app.estrazione import estrai_docx
 from app.formati.__main__ import main as cli
 from app.formati.generazione_docx import genera_docx
-from app.formati.libreria import libreria_predefinita
+from app.formati.libreria import carica_cartella, libreria_predefinita
 from app.formati.modello import (
     SEGNAPOSTO_DA_DEFINIRE,
     Compilazione,
     CompilazioneNonValida,
     DatiQuadro,
     Formato,
+    ParteFissa,
     Voce,
     contenuto_per_ai,
     verifica,
@@ -372,3 +373,28 @@ def test_esempi_sono_validi() -> None:
     for file in ESEMPI.glob("*.json"):
         comp = Compilazione.model_validate(json.loads(file.read_text(encoding="utf-8")))
         verifica(lib[comp.formato_id], comp)
+
+
+# --- stemma nell'intestazione -----------------------------------------------------------
+
+
+def test_docx_accompagnamento_ha_lo_stemma() -> None:
+    lib = libreria_predefinita()
+    doc = Document(io.BytesIO(genera_docx(lib["accompagnamento_educativo"], _accompagnamento())))
+    assert len(doc.inline_shapes) == 1
+    assert doc.inline_shapes[0].height > 0
+    altro = Document(io.BytesIO(genera_docx(lib["progetto_comunita"], _limited_edition())))
+    assert len(altro.inline_shapes) == 0
+
+
+@pytest.mark.parametrize("nome", ["../segreto.png", "/etc/logo.png", "logo.svg", "Logo.PNG"])
+def test_nome_immagine_non_ammesso(nome: str) -> None:
+    with pytest.raises(ValidationError):
+        ParteFissa(id="intestazione", testo="Ente", immagine=nome)
+
+
+def test_immagine_mancante_rifiutata(tmp_path: Path) -> None:
+    formato = _formato_minimo([{"tipo": "fisso", "id": "logo", "testo": "Ente", "immagine": "non-esiste.png"}])
+    (tmp_path / "prova.json").write_text(json.dumps(formato), encoding="utf-8")
+    with pytest.raises(ValueError, match="immagine mancante"):
+        carica_cartella(tmp_path)
