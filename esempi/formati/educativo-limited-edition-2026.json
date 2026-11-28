@@ -1,0 +1,60 @@
+{
+  "formato_id": "progetto_comunita",
+  "versione_formato": 1,
+  "valori": {
+    "titolo": "Progetto «Educativo Limited Edition 2026»",
+    "oggetto": "Proposta di utilizzo del fondo per iniziative comunali a favore di minori e famiglie — annualità 2026.",
+    "premessa": "La proposta progettuale si muove nella direzione di supportare minori e famiglie, rispondere ai bisogni emergenti e ampliare con attività mirate alcuni servizi già presenti nel territorio di San Pietro In Cariano.\n\nIl progetto raccorda il potenziamento dei Centri Aperti e degli appoggi educativi, il sostegno alla genitorialità attraverso Koala, i percorsi sui cambiamenti e la pubertà, Vitamine, le iniziative di cittadinanza attiva e il supporto agli animatori estivi. Comprende inoltre una quota per facilitare la partecipazione dei minori alle opportunità educative e per libri e materiali della Scuolina di Italiano.",
+    "luogo_data": "San Pietro In Cariano, 27 ottobre 2026"
+  },
+  "azioni": {
+    "azioni": [
+      {
+        "titolo": "Potenziamento Centri Aperti 2026",
+        "proposta": "Si propone di potenziare il personale educativo nei Centri Aperti di San Pietro in Cariano e Pedemonte, per sostenere la partecipazione dei minori, l'inclusione e la qualità delle attività di gruppo. Le ore aggiuntive saranno assegnate ai servizi in base alle necessità effettive, senza sostituire le ore già finanziate dall'appalto.\n\nL'ipotesi prevede 168 ore aggiuntive di personale educativo e una quota per materiali di consumo.",
+        "beneficiari": "gli iscritti ai due Centri Aperti e le loro famiglie, con particolare attenzione ai minori con bisogni educativi speciali o in situazione di povertà educativa."
+      },
+      {
+        "titolo": "Spazio 0–6 e Koala — supporto alla genitorialità",
+        "proposta": "Si propone di integrare le attività di Koala con l'intervento di un'ostetrica, a sostegno dei genitori e delle famiglie con bambini piccoli.\n\nPer costruire il budget si ipotizzano 4 incontri di 2 ore, oltre a 4 ore di preparazione e raccordo, per un totale di 12 ore specialistiche. Numero e durata degli incontri sono una proposta, non un dato già stabilito.",
+        "beneficiari": "le famiglie aderenti a Koala e alle attività di sostegno alla genitorialità."
+      },
+      {
+        "titolo": "Laboratori preadolescenti, adolescenti e giovani / Cittadinanza attiva",
+        "proposta": "Incontrare la Luna (3 incontri di 2 ore a contributo complessivo), Vitamine (doposcuola per la secondaria di primo grado), cittadinanza attiva e supporto agli animatori estivi, percorso per i ragazzi su cambiamenti ed emozioni.",
+        "beneficiari": "le coppie madri-figlie di Incontrare la Luna, i partecipanti a Vitamine e i volontari, gli adolescenti, i giovani e gli animatori coinvolti."
+      },
+      {
+        "titolo": "Supporto minori e famiglie",
+        "proposta": "Si propone di favorire la partecipazione dei minori in situazione di svantaggio economico e sociale alle opportunità educative, raccordando gli interventi con il Servizio Educativo Territoriale e la rete dei servizi. Si propone inoltre un fondo per libri e materiali della Scuolina.",
+        "beneficiari": "i minori e i nuclei individuati dai servizi; i partecipanti alla Scuolina."
+      }
+    ]
+  },
+  "quadro_economico": {
+    "massimale": "15166.44",
+    "nota_costi_diretti": "corso Incontrare la Luna a contributo complessivo; materiali, fondi e comunicazione",
+    "voci": [
+      {"gruppo": "1", "azione": "1) Potenziamento Centri Aperti 2026", "risorsa": "Personale educativo", "ore": "168", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "1", "azione": "1) Potenziamento Centri Aperti 2026", "risorsa": "Materiali di consumo", "importo": "522.10"},
+      {"gruppo": "2", "azione": "2) Spazio 0–6 / Koala", "risorsa": "Ostetrica", "ore": "12", "tariffa": "60", "categoria_ore": "specialistiche"},
+      {"gruppo": "2", "azione": "2) Spazio 0–6 / Koala", "risorsa": "Personale educativo", "ore": "12", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "2", "azione": "2) Spazio 0–6 / Koala", "risorsa": "Materiali di consumo", "importo": "150"},
+      {"gruppo": "3", "azione": "3) Incontrare la Luna", "risorsa": "Contributo complessivo all'associazione: conduzione, materiali, supervisione e oneri", "importo": "300", "criterio": "Preventivo del 01/07/2026: 3 incontri di 2 ore"},
+      {"gruppo": "3", "azione": "3) Incontrare la Luna", "risorsa": "Personale educativo territoriale: raccordo e accompagnamento locale", "ore": "9", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "3", "azione": "3) Vitamine", "risorsa": "Personale educativo", "ore": "33", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "3", "azione": "3) Vitamine", "risorsa": "Materiali di consumo", "importo": "156.63"},
+      {"gruppo": "3", "azione": "3) Vitamine", "risorsa": "Pubblicizzazione", "importo": "50"},
+      {"gruppo": "3", "azione": "3) Cittadinanza attiva / animatori estivi", "risorsa": "Personale educativo", "ore": "21", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "3", "azione": "3) Cittadinanza attiva / animatori estivi", "risorsa": "Fondo di supporto", "importo": "300"},
+      {"gruppo": "3", "azione": "3) Cittadinanza attiva / animatori estivi", "risorsa": "Materiali attività", "importo": "156.62"},
+      {"gruppo": "3", "azione": "3) Percorso per i ragazzi", "risorsa": "Esperto", "ore": "9", "tariffa": "60", "categoria_ore": "specialistiche"},
+      {"gruppo": "3", "azione": "3) Percorso per i ragazzi", "risorsa": "Personale educativo", "ore": "9", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "3", "azione": "3) Percorso per i ragazzi", "risorsa": "Materiali", "importo": "100"},
+      {"gruppo": "4", "azione": "4) Supporto minori e famiglie", "risorsa": "Appoggi educativi", "ore": "89", "tariffa": "25", "categoria_ore": "educative"},
+      {"gruppo": "4", "azione": "4) Supporto minori e famiglie", "risorsa": "Fondo partecipazione alle attività", "importo": "1500", "criterio": "Quota proposta, con criteri da approvare"},
+      {"gruppo": "4", "azione": "4) Scuolina", "risorsa": "Libri", "importo": "250"},
+      {"gruppo": "4", "azione": "4) Scuolina", "risorsa": "Materiali didattici", "importo": "486.06"}
+    ]
+  }
+}

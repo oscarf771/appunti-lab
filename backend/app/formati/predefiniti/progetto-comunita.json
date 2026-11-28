@@ -1,0 +1,26 @@
+{
+  "id": "progetto_comunita",
+  "nome": "Progetto per la comunità con quadro economico",
+  "descrizione": "Proposta argomentata di utilizzo di un fondo: oggetto, premessa, azioni numerate con proposta e beneficiari, quadro economico calcolato dal programma, luogo e data, firma del servizio. Ricavato da «Educativo Limited Edition 2026».",
+  "tipologia": "comunita",
+  "riservatezza": "generale",
+  "versione": 1,
+  "elementi": [
+    {"tipo": "campo", "id": "titolo", "etichetta": "Titolo del progetto", "natura": "contenuto", "resa": "titolo"},
+    {"tipo": "campo", "id": "oggetto", "etichetta": "Oggetto:", "natura": "contenuto", "resa": "in_linea"},
+    {"tipo": "campo", "id": "premessa", "etichetta": "Premessa", "natura": "contenuto", "resa": "paragrafo"},
+    {"tipo": "azioni", "id": "azioni", "etichetta": "Azioni", "campo_titolo": "titolo", "campi": [
+      {"tipo": "campo", "id": "titolo", "etichetta": "Titolo dell'azione", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false},
+      {"tipo": "campo", "id": "proposta", "etichetta": "Proposta", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false,
+       "suggerimento": "Cosa si propone, ore e costi ipotizzati. Distinguere sempre le stime dai dati certi."},
+      {"tipo": "campo", "id": "beneficiari", "etichetta": "Beneficeranno direttamente di questa azione:", "natura": "contenuto", "resa": "in_linea"}
+    ]},
+    {"tipo": "quadro_economico", "id": "quadro_economico", "etichetta": "Quadro economico di dettaglio",
+     "percentuale_gestione": "5", "percentuale_iva": "5",
+     "descrizione_gestione": "Ipotesi {percentuale}% sui costi diretti",
+     "descrizione_iva": "Simulazione del {percentuale}% sull'intero subtotale"},
+    {"tipo": "campo", "id": "luogo_data", "etichetta": "Luogo e data", "natura": "anagrafico", "resa": "paragrafo", "mostra_etichetta": false},
+    {"tipo": "fisso", "id": "servizio", "testo": "Servizio Educativo Territoriale", "allineamento": "destra"},
+    {"tipo": "campo", "id": "firmatari", "etichetta": "Firmatari", "natura": "anagrafico", "resa": "paragrafo", "mostra_etichetta": false, "allineamento": "destra", "obbligatorio": false}
+  ]
+}
