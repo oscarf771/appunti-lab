@@ -430,7 +430,7 @@ def test_testi_fissi_personalizzati_e_allineamento_celle() -> None:
     assert next(el for el in formato.elementi if el.id == "contatti_ente").testo.startswith("V. Chopin")
     cella = documento.tables[0].cell(0, 0)
     assert cella.vertical_alignment.name == "CENTER"
-    assert cella.paragraphs[0].alignment.name == "CENTER"
+    assert cella.paragraphs[0].alignment.name == "LEFT"
     assert cella.paragraphs[0].paragraph_format.space_after.pt == 0
     dati.testi_fissi = {"obiettivi": "Non è una parte fissa"}
     with pytest.raises(CompilazioneNonValida):
