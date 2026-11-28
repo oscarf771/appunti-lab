@@ -32,39 +32,22 @@ export function valoriPerWord(valori: Valori, dati: DatiAccompagnamento): Valori
     nascita: unisci([data, nascita.luogo], " · "),
     residenza: unisci([unisci([r.via, r.civico]), unisci([r.cap, r.paese, r.provincia?.toUpperCase()])], ", "),
     genitori: unisci([madre && `Madre: ${madre}`, padre && `Padre: ${padre}`], "\n"),
-    telefono: unisci([telefono.numero, telefono.telefono_madre && `Madre: ${telefono.telefono_madre.trim()}`,
+    telefono: unisci([telefono.telefono_madre && `Madre: ${telefono.telefono_madre.trim()}`,
       telefono.telefono_padre && `Padre: ${telefono.telefono_padre.trim()}`], "\n"),
     giorni_ora_luogo: unisci(dati.incontri.map(({ giorno, inizio, fine, luogo }) =>
       unisci([giorno, unisci([inizio, fine], "–"), luogo], " · ")), "\n"),
   };
-  const risultato = { ...valori };
-  for (const [id, testo] of Object.entries(strutturati)) {
-    if (testo) risultato[id] = unisci([valori[id], testo], "\n");
-  }
-  return risultato;
+  return { ...valori, ...strutturati };
 }
 
-export function CampoAccompagnamento({ campo, dati, precedente, modificaPrecedente, modifica }: {
+export function CampoAccompagnamento({ campo, dati, modifica }: {
   campo: Campo & { id: Gruppo | "giorni_ora_luogo" };
   dati: DatiAccompagnamento;
-  precedente: string;
-  modificaPrecedente: (testo: string) => void;
   modifica: (dati: DatiAccompagnamento) => void;
 }) {
-  const [mostraPrecedente] = useState(Boolean(precedente));
-  const [mostraTelefonoPrecedente] = useState(Boolean(dati.campi.telefono?.numero));
   const id = campo.id;
   return <div className="accompagnamento-campo">
     <h4>{campo.etichetta}</h4>
-    {id === "telefono" && mostraTelefonoPrecedente && <label>Numero già salvato senza genitore associato
-      <input type="tel" value={dati.campi.telefono?.numero ?? ""} onChange={(e) => modifica({ ...dati, campi: {
-        ...dati.campi, telefono: { ...dati.campi.telefono, numero: e.target.value },
-      } })} />
-    </label>}
-    {mostraPrecedente && <label>Testo dalla bozza precedente
-      <textarea rows={2} value={precedente} onChange={(e) => modificaPrecedente(e.target.value)} />
-      <small>Puoi rimuoverlo dopo aver trasferito i dati nei nuovi campi.</small>
-    </label>}
     {id === "giorni_ora_luogo" ? <Orari incontri={dati.incontri}
       modifica={(incontri) => modifica({ ...dati, incontri })} /> :
       <div className="quadro-griglia">
