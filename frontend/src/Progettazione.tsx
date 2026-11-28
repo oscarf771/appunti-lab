@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
 import type { Campo, Compilazione, DatiQuadro, Formato, Scheda, Valori } from "./apiFormati";
 import { QuadroEconomico } from "./QuadroEconomico";
+import { CHIAVE_FORMATO, leggiBozza, salvaBozza } from "./bozza";
 import "./progettazione.css";
 
 function messaggio(errore: unknown) {
@@ -10,8 +11,8 @@ function messaggio(errore: unknown) {
 
 export function Progettazione() {
   const [schede, impostaSchede] = useState<Scheda[]>();
-  const [scelta, scegli] = useState("");
-  const [aperti, apri] = useState<string[]>([]);
+  const [scelta, scegli] = useState(() => leggiBozza<string>(CHIAVE_FORMATO) ?? "");
+  const [aperti, apri] = useState<string[]>(scelta ? [scelta] : []);
   const [errore, impostaErrore] = useState("");
   const [tentativo, riprova] = useState(0);
 
@@ -32,6 +33,7 @@ export function Progettazione() {
           <select value={scelta} onChange={(evento) => {
             const id = evento.target.value;
             scegli(id);
+            salvaBozza(CHIAVE_FORMATO, id);
             if (id) apri((correnti) => correnti.includes(id) ? correnti : [...correnti, id]);
           }}>
             <option value="">Scegli un format</option>
@@ -44,7 +46,7 @@ export function Progettazione() {
         <button type="button" onClick={() => { impostaErrore(""); riprova(tentativo + 1); }}>Riprova</button>
       </div> : !schede ? <p role="status">Caricamento dei format…</p> :
         schede.length === 0 && <p>Nessun format disponibile.</p>}
-      {aperti.map((id) => <div key={id} hidden={id !== scelta}><CaricaFormato id={id} /></div>)}
+      {aperti.filter((id) => schede?.some((scheda) => scheda.id === id)).map((id) => <div key={id} hidden={id !== scelta}><CaricaFormato id={id} /></div>)}
     </section>
   );
 }
@@ -80,17 +82,25 @@ function CampoProgetto({ campo, valore, modifica }: {
 }
 
 type RigaAzione = { chiave: number; valori: Valori };
+type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
-  const prossimoId = useRef(0);
+  const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
+  const [iniziale] = useState(() => leggiBozza<Bozza>(chiaveBozza));
+  const prossimoId = useRef(Math.max(-1, ...Object.values(iniziale?.azioni ?? {}).flat().map((riga) => riga.chiave)) + 1);
   const modulo = useRef<HTMLFormElement>(null);
-  const [valori, impostaValori] = useState<Valori>({});
-  const [azioni, impostaAzioni] = useState<Record<string, RigaAzione[]>>({});
-  const [quadro, impostaQuadro] = useState<DatiQuadro>();
+  const [valori, impostaValori] = useState<Valori>(iniziale?.valori ?? {});
+  const [azioni, impostaAzioni] = useState<Record<string, RigaAzione[]>>(iniziale?.azioni ?? {});
+  const [quadro, impostaQuadro] = useState<DatiQuadro | undefined>(iniziale?.quadro);
+  const [bozzaSalvata, impostaBozzaSalvata] = useState<boolean>();
   const [attesa, impostaAttesa] = useState(false);
   const [errore, impostaErrore] = useState("");
   const [avvisi, impostaAvvisi] = useState<string[]>();
   const [scaricato, impostaScaricato] = useState(false);
+
+  useEffect(() => {
+    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro }));
+  }, [chiaveBozza, valori, azioni, quadro]);
 
   function invalidaEsito() {
     impostaAvvisi(undefined);
@@ -152,7 +162,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
                 {elemento.colonne.map((firma, indice) => <span key={indice}>{firma}</span>)}
               </div>;
             case "quadro_economico":
-              return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} modifica={(dati) => {
+              return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} iniziale={iniziale?.quadro} modifica={(dati) => {
                 impostaQuadro(dati);
                 invalidaEsito();
               }} />;
@@ -184,6 +194,8 @@ function EditorProgetto({ formato }: { formato: Formato }) {
         })}
       </fieldset>
       <footer className="pannello progetto-comandi">
+        {bozzaSalvata === false && <p className="errore" role="alert">Il browser non ha potuto salvare la bozza. Scarica il Word prima di ricaricare la pagina.</p>}
+        {bozzaSalvata && <p className="dettagli">La bozza viene salvata automaticamente in questa scheda.</p>}
         <p>I campi obbligatori vuoti compariranno nel Word come [DA DEFINIRE].</p>
         <div className="progetto-pulsanti">
           <button type="submit" disabled={attesa}>Verifica compilazione</button>
