@@ -75,7 +75,7 @@ def _testo_docx(dati: bytes) -> str:
 
 def test_libreria_contiene_i_due_format() -> None:
     lib = libreria_predefinita()
-    assert set(lib) == {"accompagnamento_educativo", "progetto_comunita"}
+    assert set(lib) == {"accompagnamento_educativo", "progetto_aperto", "progetto_comunita"}
     assert lib["accompagnamento_educativo"].riservatezza == "caso"
     assert lib["progetto_comunita"].riservatezza == "generale"
     assert lib["progetto_comunita"].quadro() is not None
@@ -322,7 +322,7 @@ def _client(tmp_path: Path) -> TestClient:
 def test_api_elenco_e_dettaglio(tmp_path: Path) -> None:
     c = _client(tmp_path)
     ids = {f["id"] for f in c.get("/api/formati").json()["formati"]}
-    assert ids == {"accompagnamento_educativo", "progetto_comunita"}
+    assert ids == {"accompagnamento_educativo", "progetto_aperto", "progetto_comunita"}
     assert c.get("/api/formati/progetto_comunita").json()["elementi"][0]["id"] == "titolo"
     assert c.get("/api/formati/inesistente").status_code == 404
 
@@ -417,3 +417,31 @@ def test_immagine_mancante_rifiutata(tmp_path: Path) -> None:
     (tmp_path / "prova.json").write_text(json.dumps(formato), encoding="utf-8")
     with pytest.raises(ValueError, match="immagine mancante"):
         carica_cartella(tmp_path)
+
+
+def test_testi_fissi_personalizzati_e_allineamento_celle() -> None:
+    formato = libreria_predefinita()["accompagnamento_educativo"]
+    dati = _accompagnamento()
+    dati.testi_fissi = {"contatti_ente": "Recapito di prova"}
+    documento = Document(io.BytesIO(genera_docx(formato, dati)))
+    paragrafi = [p.text for p in documento.paragraphs]
+    assert "Recapito di prova" in paragrafi
+    assert not any("V. Chopin" in p for p in paragrafi)
+    assert next(el for el in formato.elementi if el.id == "contatti_ente").testo.startswith("V. Chopin")
+    cella = documento.tables[0].cell(0, 0)
+    assert cella.vertical_alignment.name == "CENTER"
+    assert cella.paragraphs[0].alignment.name == "CENTER"
+    assert cella.paragraphs[0].paragraph_format.space_after.pt == 0
+    dati.testi_fissi = {"obiettivi": "Non è una parte fissa"}
+    with pytest.raises(CompilazioneNonValida):
+        genera_docx(formato, dati)
+
+
+def test_progetto_aperto_con_sezioni_facoltative() -> None:
+    formato = libreria_predefinita()["progetto_aperto"]
+    dati = Compilazione(formato_id=formato.id, valori={"titolo": "Progetto di prova", "testo": "Contesto iniziale"})
+    testo = _testo_docx(genera_docx(formato, dati))
+    assert "Contesto iniziale" in testo and SEGNAPOSTO_DA_DEFINIRE not in testo
+    dati.azioni = {"sezioni": [{"titolo": "Risorse", "testo": "Biblioteca e materiali"}]}
+    testo = _testo_docx(genera_docx(formato, dati))
+    assert "Risorse" in testo and "Biblioteca e materiali" in testo
