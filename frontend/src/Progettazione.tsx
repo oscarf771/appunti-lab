@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
-import type { Campo, Compilazione, DatiQuadro, Formato, Scheda, Valori } from "./apiFormati";
+import { creaAnteprima, elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
+import type { Campo, Compilazione, DatiQuadro, DocumentoRenderizzato, Formato, Scheda, Valori } from "./apiFormati";
 import { QuadroEconomico } from "./QuadroEconomico";
 import { CHIAVE_FORMATO, leggiBozza, salvaBozza } from "./bozza";
 import { ACCOMPAGNAMENTO, Anamnesi, CampoAccompagnamento, campoStrutturato, datiVuoti, valoriPerWord } from "./Accompagnamento";
@@ -84,6 +84,7 @@ function CampoProgetto({ campo, valore, modifica }: {
 }
 
 type RigaAzione = { chiave: number; valori: Valori };
+type Anteprima = { dati: Compilazione; documento: DocumentoRenderizzato };
 type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
@@ -100,7 +101,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const [attesa, impostaAttesa] = useState(false);
   const [errore, impostaErrore] = useState("");
   const [avvisi, impostaAvvisi] = useState<string[]>();
-  const [scaricato, impostaScaricato] = useState(false);
+  const [anteprima, impostaAnteprima] = useState<Anteprima>();
 
   useEffect(() => {
     impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro, accompagnamento: individuale ? accompagnamento : undefined }));
@@ -109,10 +110,9 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   function invalidaEsito() {
     impostaAvvisi(undefined);
     impostaErrore("");
-    impostaScaricato(false);
   }
 
-  async function invia(scarica: boolean) {
+  async function invia(finalizza: boolean) {
     if (attesa || !modulo.current?.reportValidity()) return;
     invalidaEsito();
     impostaAttesa(true);
@@ -126,18 +126,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
     try {
       const verifica = await verificaProgetto(dati);
       impostaAvvisi(verifica.avvisi);
-      if (scarica) {
-        const file = await scaricaProgetto(dati);
-        const url = URL.createObjectURL(file);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `${formato.id}.docx`;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-        impostaScaricato(true);
-      }
+      if (finalizza) impostaAnteprima({ dati, documento: await creaAnteprima(dati) });
     } catch (errore) {
       impostaErrore(messaggio(errore));
     } finally {
@@ -146,108 +135,163 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   }
 
   return (
-    <form ref={modulo} onSubmit={(evento) => { evento.preventDefault(); void invia(false); }}>
-      <div className="pannello progetto-intestazione">
-        <h3>{formato.nome}</h3>
-        {formato.descrizione && <p>{formato.descrizione}</p>}
+    <>
+      <div hidden={Boolean(anteprima)}>
+        <form ref={modulo} onSubmit={(evento) => { evento.preventDefault(); void invia(false); }}>
+          <div className="pannello progetto-intestazione">
+            <h3>{formato.nome}</h3>
+          </div>
+          <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
+            {individuale && <Anamnesi testo={accompagnamento.anamnesi}
+              modifica={(anamnesi) => impostaAccompagnamento({ ...accompagnamento, anamnesi })}
+              applica={(proposta) => {
+                impostaValori((correnti) => {
+                  const aggiornati = { ...correnti };
+                  for (const id of ["obiettivi", "attivita", "monitoraggio"] as const) {
+                    const righe = proposta[id];
+                    const testo = correnti[id] ?? "";
+                    const nuove = righe.map((riga) => `- ${riga}`).filter((riga) => !testo.split("\n").includes(riga));
+                    aggiornati[id] = [testo, ...nuove].filter(Boolean).join("\n");
+                  }
+                  if (proposta.educatore && !correnti.educatore?.trim()) aggiornati.educatore = proposta.educatore;
+                  return aggiornati;
+                });
+                impostaAccompagnamento((corrente) => {
+                  const incontri = [...corrente.incontri];
+                  for (const incontro of proposta.incontri) {
+                    if (!incontri.some((riga) => riga.giorno === incontro.giorno && riga.inizio === incontro.inizio &&
+                      riga.fine === incontro.fine && riga.luogo === incontro.luogo)) incontri.push(incontro);
+                  }
+                  return { ...corrente, incontri };
+                });
+                invalidaEsito();
+              }} />}
+            {formato.elementi.map((elemento) => {
+              switch (elemento.tipo) {
+                case "campo":
+                  if (individuale && campoStrutturato(elemento.id)) {
+                    return <div className="pannello" key={elemento.id}>
+                      <CampoAccompagnamento campo={{ ...elemento, id: elemento.id }} dati={accompagnamento}
+                        modifica={(dati) => { impostaAccompagnamento(dati); invalidaEsito(); }} />
+                    </div>;
+                  }
+                  return <div className="pannello" key={elemento.id}>
+                    <CampoProgetto campo={elemento} valore={valori[elemento.id] ?? ""}
+                      modifica={(valore) => impostaValori({ ...valori, [elemento.id]: valore })} />
+                  </div>;
+                case "fisso":
+                case "firme":
+                  return null;
+                case "quadro_economico":
+                  return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} iniziale={iniziale?.quadro} modifica={(dati) => {
+                    impostaQuadro(dati);
+                    invalidaEsito();
+                  }} />;
+                case "azioni": {
+                  const righe = azioni[elemento.id] ?? [];
+                  function aggiorna(nuove: RigaAzione[]) {
+                    impostaAzioni({ ...azioni, [elemento.id]: nuove });
+                    invalidaEsito();
+                  }
+                  return <section className="pannello" key={elemento.id}>
+                    <h4>{elemento.etichetta}</h4>
+                    {elemento.minimo > 0 && <p>Azioni previste dal format: almeno {elemento.minimo}.</p>}
+                    {righe.map((riga, indice) => <fieldset key={riga.chiave} className="progetto-riga">
+                      <legend>Azione {indice + 1}</legend>
+                      {elemento.campi.map((campo) => <CampoProgetto key={campo.id} campo={campo}
+                        valore={riga.valori[campo.id] ?? ""} modifica={(valore) => aggiorna(righe.map((corrente) =>
+                          corrente.chiave === riga.chiave ? { ...riga, valori: { ...riga.valori, [campo.id]: valore } } : corrente
+                        ))} />)}
+                      <button type="button" onClick={() => aggiorna(righe.filter((corrente) => corrente.chiave !== riga.chiave))}>
+                        Rimuovi azione {indice + 1}
+                      </button>
+                    </fieldset>)}
+                    <button type="button" onClick={() => aggiorna([...righe, { chiave: prossimoId.current++, valori: {} }])}>
+                      Aggiungi azione
+                    </button>
+                  </section>;
+                }
+              }
+            })}
+          </fieldset>
+          <footer className="pannello progetto-comandi">
+            {bozzaSalvata === false && <p className="errore" role="alert">Il browser non ha potuto salvare la bozza. Tieni aperta la pagina fino all’esportazione.</p>}
+            {bozzaSalvata && <p className="dettagli">La bozza viene salvata automaticamente in questa scheda.</p>}
+            <p>I campi obbligatori vuoti compariranno nel Word come [DA DEFINIRE].</p>
+            <div className="progetto-pulsanti">
+              <button type="submit" disabled={attesa}>Verifica compilazione</button>
+              <button className="progetto-primario" type="button" disabled={attesa} onClick={() => void invia(true)}>
+                Finalizza e visualizza anteprima
+              </button>
+            </div>
+            {attesa && <p role="status">Elaborazione in corso…</p>}
+            {errore && <p className="errore" role="alert">{errore}</p>}
+            {avvisi && <div role="status">
+              {avvisi.length === 0 ? <p>Compilazione completa.</p> : <ul className="progetto-avvisi">
+                {avvisi.map((avviso, indice) => <li key={indice}>{avviso}</li>)}
+              </ul>}
+            </div>}
+          </footer>
+        </form>
       </div>
-      <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
-        {individuale && <Anamnesi testo={accompagnamento.anamnesi}
-          modifica={(anamnesi) => impostaAccompagnamento({ ...accompagnamento, anamnesi })}
-          applica={(proposta) => {
-            impostaValori((correnti) => {
-              const aggiornati = { ...correnti };
-              for (const id of ["obiettivi", "attivita", "monitoraggio"] as const) {
-                const righe = proposta[id];
-                const testo = correnti[id] ?? "";
-                const nuove = righe.map((riga) => `- ${riga}`).filter((riga) => !testo.split("\n").includes(riga));
-                aggiornati[id] = [testo, ...nuove].filter(Boolean).join("\n");
-              }
-              if (proposta.educatore && !correnti.educatore?.trim()) aggiornati.educatore = proposta.educatore;
-              return aggiornati;
-            });
-            impostaAccompagnamento((corrente) => {
-              const incontri = [...corrente.incontri];
-              for (const incontro of proposta.incontri) {
-                if (!incontri.some((riga) => riga.giorno === incontro.giorno && riga.inizio === incontro.inizio &&
-                  riga.fine === incontro.fine && riga.luogo === incontro.luogo)) incontri.push(incontro);
-              }
-              return { ...corrente, incontri };
-            });
-            invalidaEsito();
-          }} />}
-        {formato.elementi.map((elemento) => {
-          switch (elemento.tipo) {
-            case "campo":
-              if (individuale && campoStrutturato(elemento.id)) {
-                return <div className="pannello" key={elemento.id}>
-                  <CampoAccompagnamento campo={{ ...elemento, id: elemento.id }} dati={accompagnamento}
-                    precedente={valori[elemento.id] ?? ""}
-                    modificaPrecedente={(testo) => impostaValori({ ...valori, [elemento.id]: testo })}
-                    modifica={(dati) => { impostaAccompagnamento(dati); invalidaEsito(); }} />
-                </div>;
-              }
-              return <div className="pannello" key={elemento.id}>
-                <CampoProgetto campo={elemento} valore={valori[elemento.id] ?? ""}
-                  modifica={(valore) => impostaValori({ ...valori, [elemento.id]: valore })} />
-              </div>;
-            case "fisso":
-              return <div className="pannello progetto-testo-fisso" key={elemento.id}>{elemento.testo}</div>;
-            case "firme":
-              return <div className="pannello progetto-firme" key={elemento.id}>
-                {elemento.colonne.map((firma, indice) => <span key={indice}>{firma}</span>)}
-              </div>;
-            case "quadro_economico":
-              return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} iniziale={iniziale?.quadro} modifica={(dati) => {
-                impostaQuadro(dati);
-                invalidaEsito();
-              }} />;
-            case "azioni": {
-              const righe = azioni[elemento.id] ?? [];
-              function aggiorna(nuove: RigaAzione[]) {
-                impostaAzioni({ ...azioni, [elemento.id]: nuove });
-                invalidaEsito();
-              }
-              return <section className="pannello" key={elemento.id}>
-                <h4>{elemento.etichetta}</h4>
-                {elemento.minimo > 0 && <p>Azioni previste dal format: almeno {elemento.minimo}.</p>}
-                {righe.map((riga, indice) => <fieldset key={riga.chiave} className="progetto-riga">
-                  <legend>Azione {indice + 1}</legend>
-                  {elemento.campi.map((campo) => <CampoProgetto key={campo.id} campo={campo}
-                    valore={riga.valori[campo.id] ?? ""} modifica={(valore) => aggiorna(righe.map((corrente) =>
-                      corrente.chiave === riga.chiave ? { ...riga, valori: { ...riga.valori, [campo.id]: valore } } : corrente
-                    ))} />)}
-                  <button type="button" onClick={() => aggiorna(righe.filter((corrente) => corrente.chiave !== riga.chiave))}>
-                    Rimuovi azione {indice + 1}
-                  </button>
-                </fieldset>)}
-                <button type="button" onClick={() => aggiorna([...righe, { chiave: prossimoId.current++, valori: {} }])}>
-                  Aggiungi azione
-                </button>
-              </section>;
-            }
-          }
-        })}
-      </fieldset>
-      <footer className="pannello progetto-comandi">
-        {bozzaSalvata === false && <p className="errore" role="alert">Il browser non ha potuto salvare la bozza. Scarica il Word prima di ricaricare la pagina.</p>}
-        {bozzaSalvata && <p className="dettagli">La bozza viene salvata automaticamente in questa scheda.</p>}
-        <p>I campi obbligatori vuoti compariranno nel Word come [DA DEFINIRE].</p>
-        <div className="progetto-pulsanti">
-          <button type="submit" disabled={attesa}>Verifica compilazione</button>
-          <button className="progetto-primario" type="button" disabled={attesa} onClick={() => void invia(true)}>
-            Scarica Word
-          </button>
-        </div>
-        {attesa && <p role="status">Elaborazione in corso…</p>}
-        {scaricato && <p role="status">Download del documento avviato.</p>}
-        {errore && <p className="errore" role="alert">{errore}</p>}
-        {avvisi && <div role="status">
-          {avvisi.length === 0 ? <p>Compilazione completa.</p> : <ul className="progetto-avvisi">
-            {avvisi.map((avviso, indice) => <li key={indice}>{avviso}</li>)}
-          </ul>}
-        </div>}
-      </footer>
-    </form>
+      {anteprima && <AnteprimaDocumento anteprima={anteprima} avvisi={avvisi ?? []} modifica={() => {
+        impostaAnteprima(undefined);
+        invalidaEsito();
+      }} />}
+    </>
   );
+}
+
+function AnteprimaDocumento({ anteprima, avvisi, modifica }: {
+  anteprima: Anteprima; avvisi: string[]; modifica: () => void;
+}) {
+  const [url, impostaUrl] = useState("");
+  const [attesa, impostaAttesa] = useState(false);
+  const [errore, impostaErrore] = useState("");
+  const titolo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const byte = Uint8Array.from(atob(anteprima.documento.pdf), (carattere) => carattere.charCodeAt(0));
+    const indirizzo = URL.createObjectURL(new Blob([byte], { type: "application/pdf" }));
+    impostaUrl(indirizzo);
+    titolo.current?.focus();
+    return () => URL.revokeObjectURL(indirizzo);
+  }, [anteprima.documento.pdf]);
+
+  async function scaricaWord() {
+    impostaAttesa(true);
+    impostaErrore("");
+    try {
+      const file = await scaricaProgetto(anteprima.dati);
+      const indirizzo = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = indirizzo;
+      link.download = `${anteprima.dati.formato_id}.docx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(indirizzo), 30_000);
+    } catch (errore) {
+      impostaErrore(messaggio(errore));
+    } finally {
+      impostaAttesa(false);
+    }
+  }
+
+  return <section className="pannello progetto-anteprima" aria-label="Anteprima del documento">
+    <h3 ref={titolo} tabIndex={-1}>Anteprima del documento</h3>
+    {avvisi.length > 0 && <ul className="progetto-avvisi">{avvisi.map((avviso, indice) =>
+      <li key={indice}>{avviso}</li>)}</ul>}
+    <div className="progetto-pulsanti">
+      <button type="button" onClick={modifica} disabled={attesa}>Torna alla compilazione</button>
+      <button className="progetto-primario" type="button" disabled={attesa} onClick={() => void scaricaWord()}>
+        {attesa ? "Preparazione Word…" : "Scarica Word"}
+      </button>
+      {url && <a className="progetto-download" href={url} download={`${anteprima.dati.formato_id}.pdf`}>Scarica PDF</a>}
+    </div>
+    {errore && <p className="errore" role="alert">{errore}</p>}
+    <div className="progetto-pagine">
+      {anteprima.documento.pagine.map((pagina, indice) => <img key={indice}
+        src={`data:image/png;base64,${pagina}`} alt={`Pagina ${indice + 1} del documento`} />)}
+    </div>
+  </section>;
 }
