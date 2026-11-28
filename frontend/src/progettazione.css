@@ -225,3 +225,11 @@
   border-radius: 8px;
   color: var(--accento);
 }
+
+.progetto-intestazione { margin-bottom: 12px; }
+
+.progetto-intestazione button[aria-pressed="true"] {
+  border-color: var(--accento);
+  color: var(--accento);
+  font-weight: 650;
+}
