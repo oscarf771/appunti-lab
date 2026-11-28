@@ -21,7 +21,7 @@ def test_salute(radice: Path) -> None:
 def test_elenca_api(radice: Path) -> None:
     r = _client(radice).get("/api/archivio", params={"percorso": "Grest 2026"})
     assert r.status_code == 200
-    assert {v["nome"] for v in r.json()["voci"]} == {"riunione.md", "trascrizione.txt", "verbale.docx"}
+    assert {v["nome"] for v in r.json()["voci"]} == {"riunione.md", "trascrizione.txt", "verbale.docx", "programma.pdf"}
 
 
 def test_leggi_api(radice: Path) -> None:
@@ -34,7 +34,22 @@ def test_codici_errore(radice: Path) -> None:
     c = _client(radice)
     assert c.get("/api/archivio/file", params={"percorso": "../fuori.txt"}).status_code == 400
     assert c.get("/api/archivio", params={"percorso": "Manca"}).status_code == 404
-    assert c.get("/api/archivio/file", params={"percorso": "Grest 2026/verbale.docx"}).status_code == 415
+    assert c.get("/api/archivio/file", params={"percorso": "Documenti/vecchio.doc"}).status_code == 415
+    assert c.get("/api/archivio/file", params={"percorso": "Documenti/danneggiato.docx"}).status_code == 422
+    assert c.get("/api/archivio/file", params={"percorso": "Documenti/danneggiato.pdf"}).status_code == 422
+
+
+def test_leggi_docx_e_pdf_api(radice: Path) -> None:
+    c = _client(radice)
+    docx = c.get("/api/archivio/file", params={"percorso": "Grest 2026/verbale.docx"}).json()
+    assert docx["formato"] == "docx"
+    assert docx["testo"].startswith("# Verbale riunione animatori")
+    pdf = c.get("/api/archivio/file", params={"percorso": "Grest 2026/programma.pdf"}).json()
+    assert pdf["formato"] == "pdf"
+    assert pdf["pagine"] == 2
+    assert pdf["avvisi"] == []
+    testo = c.get("/api/archivio/file", params={"percorso": "note.md"}).json()
+    assert testo["formato"] == "testo" and testo["pagine"] is None
 
 
 def test_archivio_non_montato(tmp_path: Path) -> None:
