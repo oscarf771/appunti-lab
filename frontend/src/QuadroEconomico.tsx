@@ -100,15 +100,15 @@ export function QuadroEconomico({ formatoId, quadro, modifica }: {
           <legend>Voce di costo {indice + 1}</legend>
           <div className="quadro-griglia">
             <label>Gruppo (es. 1)
-              <input required pattern=".*\\S.*" value={voce.gruppo}
+              <input required pattern={String.raw`.*\S.*`} value={voce.gruppo}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, gruppo: evento.target.value })} />
             </label>
             <label>Nome dell’azione
-              <input required pattern=".*\\S.*" value={voce.azione}
+              <input required pattern={String.raw`.*\S.*`} value={voce.azione}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, azione: evento.target.value })} />
             </label>
             <label>Risorsa
-              <input required pattern=".*\\S.*" value={voce.risorsa}
+              <input required pattern={String.raw`.*\S.*`} value={voce.risorsa}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, risorsa: evento.target.value })} />
             </label>
           </div>
