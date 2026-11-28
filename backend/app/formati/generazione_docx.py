@@ -181,8 +181,8 @@ def _campo(doc: DocumentoDocx, campo: Campo, valore: str) -> None:
             margine.set(qn("w:type"), "dxa")
             margini.append(margine)
         cella._tc.get_or_add_tcPr().insert_element_before(margini, "w:vAlign")
-        if allinea is None and campo.natura == "anagrafico":
-            allinea = WD_ALIGN_PARAGRAPH.CENTER
+        if allinea is None:
+            allinea = WD_ALIGN_PARAGRAPH.LEFT
         if testo is None:
             for _ in range(max(campo.righe_vuote, 1) - 1):
                 cella.add_paragraph()
