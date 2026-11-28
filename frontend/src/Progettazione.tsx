@@ -3,6 +3,8 @@ import { elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "
 import type { Campo, Compilazione, DatiQuadro, Formato, Scheda, Valori } from "./apiFormati";
 import { QuadroEconomico } from "./QuadroEconomico";
 import { CHIAVE_FORMATO, leggiBozza, salvaBozza } from "./bozza";
+import { ACCOMPAGNAMENTO, Anamnesi, CampoAccompagnamento, campoStrutturato, datiVuoti, valoriPerWord } from "./Accompagnamento";
+import type { DatiAccompagnamento } from "./Accompagnamento";
 import "./progettazione.css";
 
 function messaggio(errore: unknown) {
@@ -82,7 +84,7 @@ function CampoProgetto({ campo, valore, modifica }: {
 }
 
 type RigaAzione = { chiave: number; valori: Valori };
-type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro };
+type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
   const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
@@ -92,6 +94,8 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const [valori, impostaValori] = useState<Valori>(iniziale?.valori ?? {});
   const [azioni, impostaAzioni] = useState<Record<string, RigaAzione[]>>(iniziale?.azioni ?? {});
   const [quadro, impostaQuadro] = useState<DatiQuadro | undefined>(iniziale?.quadro);
+  const individuale = formato.id === ACCOMPAGNAMENTO;
+  const [accompagnamento, impostaAccompagnamento] = useState(iniziale?.accompagnamento ?? datiVuoti);
   const [bozzaSalvata, impostaBozzaSalvata] = useState<boolean>();
   const [attesa, impostaAttesa] = useState(false);
   const [errore, impostaErrore] = useState("");
@@ -99,8 +103,8 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const [scaricato, impostaScaricato] = useState(false);
 
   useEffect(() => {
-    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro }));
-  }, [chiaveBozza, valori, azioni, quadro]);
+    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro, accompagnamento: individuale ? accompagnamento : undefined }));
+  }, [chiaveBozza, valori, azioni, quadro, individuale, accompagnamento]);
 
   function invalidaEsito() {
     impostaAvvisi(undefined);
@@ -115,7 +119,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
     const dati: Compilazione = {
       formato_id: formato.id,
       versione_formato: formato.versione,
-      valori,
+      valori: individuale ? valoriPerWord(valori, accompagnamento) : valori,
       azioni: Object.fromEntries(Object.entries(azioni).map(([id, righe]) => [id, righe.map((riga) => riga.valori)])),
       quadro_economico: quadro,
     };
@@ -148,9 +152,31 @@ function EditorProgetto({ formato }: { formato: Formato }) {
         {formato.descrizione && <p>{formato.descrizione}</p>}
       </div>
       <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
+        {individuale && <Anamnesi testo={accompagnamento.anamnesi}
+          modifica={(anamnesi) => impostaAccompagnamento({ ...accompagnamento, anamnesi })}
+          applica={(proposta) => {
+            impostaValori((correnti) => {
+              const aggiornati = { ...correnti };
+              for (const [id, righe] of Object.entries(proposta)) {
+                const testo = correnti[id] ?? "";
+                const nuove = righe.map((riga) => `- ${riga}`).filter((riga) => !testo.split("\n").includes(riga));
+                aggiornati[id] = [testo, ...nuove].filter(Boolean).join("\n");
+              }
+              return aggiornati;
+            });
+            invalidaEsito();
+          }} />}
         {formato.elementi.map((elemento) => {
           switch (elemento.tipo) {
             case "campo":
+              if (individuale && campoStrutturato(elemento.id)) {
+                return <div className="pannello" key={elemento.id}>
+                  <CampoAccompagnamento campo={{ ...elemento, id: elemento.id }} dati={accompagnamento}
+                    precedente={valori[elemento.id] ?? ""}
+                    modificaPrecedente={(testo) => impostaValori({ ...valori, [elemento.id]: testo })}
+                    modifica={(dati) => { impostaAccompagnamento(dati); invalidaEsito(); }} />
+                </div>;
+              }
               return <div className="pannello" key={elemento.id}>
                 <CampoProgetto campo={elemento} valore={valori[elemento.id] ?? ""}
                   modifica={(valore) => impostaValori({ ...valori, [elemento.id]: valore })} />
