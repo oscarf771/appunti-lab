@@ -35,14 +35,15 @@ const vuoto: DatiQuadro = {
   nota_costi_diretti: "",
 };
 
-export function QuadroEconomico({ formatoId, quadro, modifica }: {
+export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
   formatoId: string;
   quadro: Quadro;
+  iniziale?: DatiQuadro;
   modifica: (dati: DatiQuadro) => void;
 }) {
-  const [dati, impostaDati] = useState(vuoto);
-  const [chiavi, impostaChiavi] = useState<number[]>([]);
-  const prossimaChiave = useRef(0);
+  const [dati, impostaDati] = useState(iniziale ?? vuoto);
+  const [chiavi, impostaChiavi] = useState(() => dati.voci.map((_, indice) => indice));
+  const prossimaChiave = useRef(chiavi.length);
   const campi = useRef<HTMLFieldSetElement>(null);
   const [risultato, impostaRisultato] = useState<Risultato>();
   const [attesa, impostaAttesa] = useState(false);
