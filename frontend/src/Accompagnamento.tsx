@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Campo, Valori } from "./apiFormati";
-import { proponiPercorso, type Proposta } from "./propostaEducativa";
+import { proponiPercorso, type Proposta, type Incontro } from "./propostaEducativa";
 
 export const ACCOMPAGNAMENTO = "accompagnamento_educativo";
 
@@ -9,11 +9,10 @@ const gruppi = {
   nascita: [["data", "Data di nascita", "date"], ["luogo", "Luogo di nascita"]],
   residenza: [["via", "Via"], ["civico", "Numero civico"], ["cap", "CAP"], ["paese", "Paese / Comune"], ["provincia", "Provincia"]],
   genitori: [["nome_madre", "Nome madre"], ["cognome_madre", "Cognome madre"], ["nome_padre", "Nome padre"], ["cognome_padre", "Cognome padre"]],
-  telefono: [["numero", "Numero di telefono", "tel"]],
+  telefono: [["telefono_madre", "Telefono madre", "tel"], ["telefono_padre", "Telefono padre", "tel"]],
 } as const;
 
 type Gruppo = keyof typeof gruppi;
-type Incontro = { giorno: string; inizio: string; fine: string; luogo: string };
 export type DatiAccompagnamento = { campi: Partial<Record<Gruppo, Valori>>; incontri: Incontro[]; anamnesi: string };
 export const datiVuoti: DatiAccompagnamento = { campi: {}, incontri: [], anamnesi: "" };
 const giorni = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
@@ -33,7 +32,8 @@ export function valoriPerWord(valori: Valori, dati: DatiAccompagnamento): Valori
     nascita: unisci([data, nascita.luogo], " · "),
     residenza: unisci([unisci([r.via, r.civico]), unisci([r.cap, r.paese, r.provincia?.toUpperCase()])], ", "),
     genitori: unisci([madre && `Madre: ${madre}`, padre && `Padre: ${padre}`], "\n"),
-    telefono: telefono.numero?.trim() ?? "",
+    telefono: unisci([telefono.numero, telefono.telefono_madre && `Madre: ${telefono.telefono_madre.trim()}`,
+      telefono.telefono_padre && `Padre: ${telefono.telefono_padre.trim()}`], "\n"),
     giorni_ora_luogo: unisci(dati.incontri.map(({ giorno, inizio, fine, luogo }) =>
       unisci([giorno, unisci([inizio, fine], "–"), luogo], " · ")), "\n"),
   };
@@ -52,9 +52,15 @@ export function CampoAccompagnamento({ campo, dati, precedente, modificaPreceden
   modifica: (dati: DatiAccompagnamento) => void;
 }) {
   const [mostraPrecedente] = useState(Boolean(precedente));
+  const [mostraTelefonoPrecedente] = useState(Boolean(dati.campi.telefono?.numero));
   const id = campo.id;
   return <div className="accompagnamento-campo">
     <h4>{campo.etichetta}</h4>
+    {id === "telefono" && mostraTelefonoPrecedente && <label>Numero già salvato senza genitore associato
+      <input type="tel" value={dati.campi.telefono?.numero ?? ""} onChange={(e) => modifica({ ...dati, campi: {
+        ...dati.campi, telefono: { ...dati.campi.telefono, numero: e.target.value },
+      } })} />
+    </label>}
     {mostraPrecedente && <label>Testo dalla bozza precedente
       <textarea rows={2} value={precedente} onChange={(e) => modificaPrecedente(e.target.value)} />
       <small>Puoi rimuoverlo dopo aver trasferito i dati nei nuovi campi.</small>
@@ -121,8 +127,14 @@ export function Anamnesi({ testo, modifica, applica }: {
     {proposta && <div className="proposta-educativa" aria-label="Proposta educativa">
       {Object.entries(sezioni).map(([id, titolo]) => <div key={id}>
         <strong>{titolo}</strong>
-        <ul>{proposta[id as keyof Proposta].map((riga) => <li key={riga}>{riga}</li>)}</ul>
+        <ul>{proposta[id as keyof typeof sezioni].map((riga) => <li key={riga}>{riga}</li>)}</ul>
       </div>)}
+      {proposta.educatore && <div><strong>Educatore</strong><p>{proposta.educatore}</p></div>}
+      {proposta.incontri.length > 0 && <div><strong>Disponibilità per gli incontri</strong>
+        <ul>{proposta.incontri.map((riga) => <li key={JSON.stringify(riga)}>
+          {unisci([riga.giorno, unisci([riga.inizio, riga.fine], "–"), riga.luogo], " · ")}
+        </li>)}</ul>
+      </div>}
       <button type="button" onClick={() => { applica(proposta); impostaProposta(undefined); }}>Aggiungi ai campi del progetto</button>
     </div>}
   </section>;
