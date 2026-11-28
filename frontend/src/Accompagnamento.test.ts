@@ -11,8 +11,8 @@ it("produce proposte diverse in base al bisogno e include azioni di monitoraggio
   expect(proponiPercorso("Da approfondire").monitoraggio[0]).toContain("primi due incontri");
 });
 
-it("ricompone i campi per il Word e conserva i dati salvati con il vecchio modulo", () => {
-  const risultato = valoriPerWord({ genitori: "Contatto già inserito" }, {
+it("esporta una sola volta i campi strutturati ed esclude il testo del vecchio modulo", () => {
+  const risultato = valoriPerWord({ nome_cognome: "Ada Rossi", genitori: "Contatto già inserito" }, {
     anamnesi: "Appunto riservato",
     campi: {
       nome_cognome: { nome: "Ada", cognome: "Rossi" },
@@ -27,8 +27,8 @@ it("ricompone i campi per il Word e conserva i dati salvati con il vecchio modul
     nome_cognome: "Ada Rossi",
     nascita: "03/09/2014 · Verona",
     residenza: "Via Roma 5/A, 37029 San Pietro in Cariano VR",
-    genitori: "Contatto già inserito\nMadre: Maria Verdi\nPadre: Paolo Rossi",
-    telefono: "+39 045 1234567\nMadre: 320 1234567\nPadre: 333 1234567",
+    genitori: "Madre: Maria Verdi\nPadre: Paolo Rossi",
+    telefono: "Madre: 320 1234567\nPadre: 333 1234567",
     giorni_ora_luogo: "Lunedì · 15:00–16:30 · Biblioteca",
   });
 });
