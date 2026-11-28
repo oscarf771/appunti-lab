@@ -177,3 +177,26 @@
 @media (max-width: 620px) {
   .progettazione-intro { display: grid; }
 }
+
+.accompagnamento-campo,
+.proposta-educativa {
+  display: grid;
+  gap: 14px;
+}
+
+.accompagnamento-campo h4 { margin: 0; }
+
+.proposta-educativa {
+  padding: 16px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  background: var(--sfondo);
+}
+
+.proposta-educativa ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+  margin-top: 6px;
+}
+
+.proposta-educativa button { justify-self: start; }
