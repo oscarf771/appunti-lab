@@ -10,18 +10,19 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .archivio import (
-    ArchivioAppunti,
+    ArchivioLocale,
     FileTroppoGrande,
     NonTrovato,
     PercorsoNonValido,
+    SorgenteArchivio,
     TipoNonSupportato,
 )
 from .config import Impostazioni, carica_impostazioni
 
 
-def crea_app(impostazioni: Impostazioni | None = None) -> FastAPI:
+def crea_app(impostazioni: Impostazioni | None = None, sorgente: SorgenteArchivio | None = None) -> FastAPI:
     imp = impostazioni or carica_impostazioni()
-    archivio = ArchivioAppunti(imp.radice_appunti, imp.max_byte_lettura)
+    archivio: SorgenteArchivio = sorgente or ArchivioLocale(imp.radice_appunti, imp.max_byte_lettura)
     app = FastAPI(title="Appunti Lab", version=__version__)
 
     def _errore(e: Exception) -> HTTPException:

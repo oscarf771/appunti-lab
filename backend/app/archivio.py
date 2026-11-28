@@ -11,6 +11,7 @@ import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
+from typing import Protocol, runtime_checkable
 
 # Estensioni che il backend sa già restituire come testo.
 ESTENSIONI_TESTO = {".txt", ".md", ".markdown", ".json", ".csv", ".srt", ".vtt", ".html", ".htm", ".xml", ".yaml", ".yml"}
@@ -73,8 +74,24 @@ def _iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
 
 
-class ArchivioAppunti:
-    """Lettore in sola lettura di una radice di Appunti."""
+@runtime_checkable
+class SorgenteArchivio(Protocol):
+    """Interfaccia comune a ogni sorgente dell'archivio di Appunti, sempre in sola lettura.
+
+    Oggi esiste solo ``ArchivioLocale`` (cartella montata in sola lettura). Altre sorgenti,
+    ad esempio Nextcloud via WebDAV, potranno implementare questa stessa interfaccia senza
+    cambiare le API né il frontend. Percorsi sempre relativi alla radice, separatore "/".
+    """
+
+    def disponibile(self) -> bool: ...
+
+    def elenca(self, relativo: str = "") -> list[Voce]: ...
+
+    def leggi_testo(self, relativo: str) -> ContenutoFile: ...
+
+
+class ArchivioLocale:
+    """Sorgente basata su una cartella locale (o montata dal NAS) in sola lettura."""
 
     def __init__(self, radice: Path, max_byte_lettura: int = 2 * 1024 * 1024) -> None:
         self._radice = Path(radice).resolve()
@@ -167,3 +184,7 @@ class ArchivioAppunti:
             dati = f.read(self._max_byte + 1)
         testo = dati.decode("utf-8", errors="replace")
         return ContenutoFile(self._relativo(file), file.name, st.st_size, _iso(st.st_mtime), testo)
+
+
+# Nome storico, mantenuto per compatibilità.
+ArchivioAppunti = ArchivioLocale

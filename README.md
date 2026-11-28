@@ -26,6 +26,10 @@ La protezione è su tre livelli, così che un errore in uno non basti a modifica
 2. **Backend**: le API espongono solo richieste `GET`. Il modulo `archivio.py` apre i file con `O_RDONLY` e non contiene nessuna operazione di scrittura.
 3. **Percorsi**: ogni percorso richiesto viene risolto e verificato. Sono bloccati `..`, percorsi assoluti, file e cartelle nascosti e collegamenti simbolici che puntano fuori dalla radice.
 
+### Sorgenti dell'archivio
+
+Il backend non dipende da un modo specifico di raggiungere i file: le API usano l'interfaccia `SorgenteArchivio` (`backend/app/archivio.py`). Oggi è disponibile `ArchivioLocale`, che legge una cartella montata in sola lettura. Una sorgente Nextcloud (WebDAV) potrà essere aggiunta implementando la stessa interfaccia, senza cambiare API e interfaccia grafica.
+
 ## Avvio rapido con Docker
 
 ```bash
