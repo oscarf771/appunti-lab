@@ -1,4 +1,11 @@
-export type Proposta = { obiettivi: string[]; attivita: string[]; monitoraggio: string[] };
+export type Incontro = { giorno: string; inizio: string; fine: string; luogo: string };
+export type Proposta = {
+  obiettivi: string[];
+  attivita: string[];
+  monitoraggio: string[];
+  educatore?: string;
+  incontri: Incontro[];
+};
 
 const ambiti = [
   {
@@ -40,6 +47,7 @@ const ambiti = [
 ];
 
 export function proponiPercorso(testo: string): Proposta {
+  const logistica = proponiLogistica(testo);
   const normalizzato = testo.toLocaleLowerCase("it").normalize("NFD").replace(/\p{M}/gu, "");
   const selezionati = ambiti
     .map((ambito) => ({ ambito, punti: new Set(normalizzato.match(ambito.parole)).size }))
@@ -49,12 +57,14 @@ export function proponiPercorso(testo: string): Proposta {
     .map(({ ambito }) => ambito);
 
   if (selezionati.length === 0) return {
+    ...logistica,
     obiettivi: ["Concordare con la persona e la famiglia una priorità a partire dal bisogno descritto e tradurla in un comportamento osservabile."],
     attivita: ["Osservare con la persona una situazione in cui emerge il bisogno. Individuare un facilitatore già presente e provarlo in una breve attività concordata."],
     monitoraggio: ["Nei primi due incontri rilevare situazione, comportamento osservato e aiuto necessario. Rivedere con la persona e la famiglia se l’attività risponde alla priorità concordata."],
   };
 
   return {
+    ...logistica,
     obiettivi: selezionati.map(({ obiettivo }) => obiettivo),
     attivita: selezionati.map(({ attivita }) => attivita),
     monitoraggio: [
@@ -62,4 +72,48 @@ export function proponiPercorso(testo: string): Proposta {
       "Raccogliere un dato iniziale nei primi due incontri e concordare una verifica a quattro settimane per confermare o rivedere il percorso.",
     ],
   };
+}
+
+const giorni = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+const orario = /\b(?:dalle?|alle?|ore|h)\s*([01]?\d|2[0-3])(?:[:.]([0-5]\d))?(?:\s*(?:alle?|[-–])\s*([01]?\d|2[0-3])(?:[:.]([0-5]\d))?)?\b|\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:\s*(?:alle?|[-–])\s*([01]?\d|2[0-3])(?:[:.]([0-5]\d))?)?\b/i;
+
+function hhmm(ore?: string, minuti = "00"): string {
+  return ore ? `${ore.padStart(2, "0")}:${minuti}` : "";
+}
+
+function proponiLogistica(testo: string): Pick<Proposta, "educatore" | "incontri"> {
+  const nome = "[\\p{Lu}][\\p{L}'’–-]+";
+  const ruolo = /\b(?:educatore|educatrice)(?:(?:[ \t]*[:=][ \t]*)|(?:[ \t]+(?:(?:è|sarà|referente)[ \t]*:?[ \t]+)?))/giu;
+  const nomeEducatore = new RegExp(`^(${nome}(?:[ \\t]+${nome}){0,3})(?=$|[\\s,.;])`, "u");
+  const educatore = [...testo.matchAll(ruolo)]
+    .map((m) => testo.slice(m.index + m[0].length).match(nomeEducatore)?.[1])
+    .find(Boolean);
+  const incontri: Incontro[] = [];
+
+  for (const riga of testo.split(/[\n;!?]|\.(?!\d)/)) {
+    if (!/\b(?:disponibil\w*|incontr\w*|attivit\w*|orari\w*)/i.test(riga) &&
+        !/^\s*(?:(?:il|ogni)\s+)?(?:lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)/i.test(
+          riga.normalize("NFD").replace(/\p{M}/gu, ""))) continue;
+    if (/\b(?:non\s+(?:e\s+|è\s+)?disponibil\w*|indisponibil\w*)/i.test(riga)) continue;
+    const riferimenti = [...riga.matchAll(/(?<![\p{L}])(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?![\p{L}])/giu)];
+    const giorniInAttesa: string[] = [];
+    for (const [indice, m] of riferimenti.entries()) {
+      const giorno = giorni.find((g) => g.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() ===
+        m[0].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+      if (!giorno) continue;
+      const dettagli = riga.slice(m.index + m[0].length, riferimenti[indice + 1]?.index).trim();
+      if (indice < riferimenti.length - 1 && /^(?:,?\s*(?:e|o)?)$/i.test(dettagli)) {
+        giorniInAttesa.push(giorno);
+        continue;
+      }
+      const ore = dettagli.match(orario);
+      const luogo = dettagli.match(/\b(?:presso|al luogo indicato:|luogo\s*:)\s*([^,;]+)/i)?.[1]?.trim() ?? "";
+      for (const g of [...giorniInAttesa, giorno]) {
+        incontri.push({ giorno: g, inizio: hhmm(ore?.[1] ?? ore?.[5], ore?.[2] ?? ore?.[6]),
+          fine: hhmm(ore?.[3] ?? ore?.[7], ore?.[4] ?? ore?.[8]), luogo });
+      }
+      giorniInAttesa.length = 0;
+    }
+  }
+  return { educatore, incontri: [...new Map(incontri.map((riga) => [JSON.stringify(riga), riga])).values()] };
 }
