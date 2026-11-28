@@ -138,6 +138,12 @@ Le richieste `POST` dei format calcolano e restituiscono un risultato: non scriv
 
 I percorsi sono sempre relativi alla radice di Appunti. La risposta di `/api/archivio/file` contiene `testo`, `formato` (`testo`, `docx` o `pdf`), `pagine` (solo PDF; nel testo le pagine sono separate dal carattere `\f`) e `avvisi` (ad esempio PDF scansionato o testo troncato). Codici di errore: `400` percorso non ammesso, `404` non trovato, `413` file troppo grande, `415` formato senza anteprima, `422` documento danneggiato o protetto da password. La documentazione interattiva è su <http://localhost:8000/docs>.
 
+Il contratto delle API è salvato anche nel repository, in [`docs/api/openapi.json`](docs/api/openapi.json), con risposte di esempio calcolate su dati inventati in [`docs/api/esempi/`](docs/api/esempi/). Dopo una modifica alle API si rigenera con `cd backend && .venv/bin/python -m app.esporta_openapi`; un test della CI segnala se il file non è aggiornato.
+
+## Costruire l'interfaccia con un'altra AI
+
+[`docs/handoff-interfaccia.md`](docs/handoff-interfaccia.md) è il passaggio di consegne per far costruire l'interfaccia dei format da un altro strumento (Cursor, Claude Code, Lovable, v0...): schermate, contratto delle API, token di stile, regole di privacy, avvio in locale e un prompt pronto da incollare.
+
 ## Variabili d'ambiente
 
 | Variabile | Predefinito | Significato |

@@ -1,0 +1,182 @@
+{
+  "avvisi": [],
+  "descrizione_costi_diretti": "341 ore educative + 21 ore specialistiche stimate; corso Incontrare la Luna a contributo complessivo; materiali, fondi e comunicazione",
+  "descrizione_gestione": "Ipotesi 5% sui costi diretti",
+  "descrizione_iva": "Simulazione del 5% sull'intero subtotale",
+  "disponibilita": "0.00",
+  "gestione": "687.82",
+  "iva": "722.21",
+  "massimale": "15166.44",
+  "ore_educative": "341",
+  "ore_specialistiche": "21",
+  "percentuale_gestione": "5",
+  "percentuale_iva": "5",
+  "righe": [
+    {
+      "azione": "1) Potenziamento Centri Aperti 2026",
+      "criterio": "168 ore × €25",
+      "gruppo": "1",
+      "importo": "4200.00",
+      "risorsa": "Personale educativo"
+    },
+    {
+      "azione": "1) Potenziamento Centri Aperti 2026",
+      "criterio": "Quota proposta",
+      "gruppo": "1",
+      "importo": "522.10",
+      "risorsa": "Materiali di consumo"
+    },
+    {
+      "azione": "2) Spazio 0–6 / Koala",
+      "criterio": "12 ore × €60",
+      "gruppo": "2",
+      "importo": "720.00",
+      "risorsa": "Ostetrica"
+    },
+    {
+      "azione": "2) Spazio 0–6 / Koala",
+      "criterio": "12 ore × €25",
+      "gruppo": "2",
+      "importo": "300.00",
+      "risorsa": "Personale educativo"
+    },
+    {
+      "azione": "2) Spazio 0–6 / Koala",
+      "criterio": "Quota proposta",
+      "gruppo": "2",
+      "importo": "150.00",
+      "risorsa": "Materiali di consumo"
+    },
+    {
+      "azione": "3) Incontrare la Luna",
+      "criterio": "Preventivo del 01/07/2026: 3 incontri di 2 ore",
+      "gruppo": "3",
+      "importo": "300.00",
+      "risorsa": "Contributo complessivo all'associazione: conduzione, materiali, supervisione e oneri"
+    },
+    {
+      "azione": "3) Incontrare la Luna",
+      "criterio": "9 ore × €25",
+      "gruppo": "3",
+      "importo": "225.00",
+      "risorsa": "Personale educativo territoriale: raccordo e accompagnamento locale"
+    },
+    {
+      "azione": "3) Vitamine",
+      "criterio": "33 ore × €25",
+      "gruppo": "3",
+      "importo": "825.00",
+      "risorsa": "Personale educativo"
+    },
+    {
+      "azione": "3) Vitamine",
+      "criterio": "Quota proposta",
+      "gruppo": "3",
+      "importo": "156.63",
+      "risorsa": "Materiali di consumo"
+    },
+    {
+      "azione": "3) Vitamine",
+      "criterio": "Quota proposta",
+      "gruppo": "3",
+      "importo": "50.00",
+      "risorsa": "Pubblicizzazione"
+    },
+    {
+      "azione": "3) Cittadinanza attiva / animatori estivi",
+      "criterio": "21 ore × €25",
+      "gruppo": "3",
+      "importo": "525.00",
+      "risorsa": "Personale educativo"
+    },
+    {
+      "azione": "3) Cittadinanza attiva / animatori estivi",
+      "criterio": "Quota proposta",
+      "gruppo": "3",
+      "importo": "300.00",
+      "risorsa": "Fondo di supporto"
+    },
+    {
+      "azione": "3) Cittadinanza attiva / animatori estivi",
+      "criterio": "Quota proposta",
+      "gruppo": "3",
+      "importo": "156.62",
+      "risorsa": "Materiali attività"
+    },
+    {
+      "azione": "3) Percorso per i ragazzi",
+      "criterio": "9 ore × €60",
+      "gruppo": "3",
+      "importo": "540.00",
+      "risorsa": "Esperto"
+    },
+    {
+      "azione": "3) Percorso per i ragazzi",
+      "criterio": "9 ore × €25",
+      "gruppo": "3",
+      "importo": "225.00",
+      "risorsa": "Personale educativo"
+    },
+    {
+      "azione": "3) Percorso per i ragazzi",
+      "criterio": "Quota proposta",
+      "gruppo": "3",
+      "importo": "100.00",
+      "risorsa": "Materiali"
+    },
+    {
+      "azione": "4) Supporto minori e famiglie",
+      "criterio": "89 ore × €25",
+      "gruppo": "4",
+      "importo": "2225.00",
+      "risorsa": "Appoggi educativi"
+    },
+    {
+      "azione": "4) Supporto minori e famiglie",
+      "criterio": "Quota proposta, con criteri da approvare",
+      "gruppo": "4",
+      "importo": "1500.00",
+      "risorsa": "Fondo partecipazione alle attività"
+    },
+    {
+      "azione": "4) Scuolina",
+      "criterio": "Quota proposta",
+      "gruppo": "4",
+      "importo": "250.00",
+      "risorsa": "Libri"
+    },
+    {
+      "azione": "4) Scuolina",
+      "criterio": "Quota proposta",
+      "gruppo": "4",
+      "importo": "486.06",
+      "risorsa": "Materiali didattici"
+    }
+  ],
+  "subtotale": "14444.23",
+  "supera_massimale": false,
+  "totale": "15166.44",
+  "totale_costi_diretti": "13756.41",
+  "totali_azione": [
+    {
+      "etichetta": "Totale azione 1",
+      "gruppo": "1",
+      "totale": "4722.10"
+    },
+    {
+      "etichetta": "Totale azione 2",
+      "gruppo": "2",
+      "totale": "1170.00"
+    },
+    {
+      "etichetta": "Totale azione 3",
+      "gruppo": "3",
+      "totale": "3403.25"
+    },
+    {
+      "etichetta": "Totale azione 4",
+      "gruppo": "4",
+      "totale": "4461.06"
+    }
+  ]
+}
