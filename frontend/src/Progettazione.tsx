@@ -1,0 +1,205 @@
+import { useEffect, useRef, useState } from "react";
+import { elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
+import type { Campo, Compilazione, DatiQuadro, Formato, Scheda, Valori } from "./apiFormati";
+import { QuadroEconomico } from "./QuadroEconomico";
+import "./progettazione.css";
+
+function messaggio(errore: unknown) {
+  return errore instanceof Error ? errore.message : "Richiesta non riuscita.";
+}
+
+export function Progettazione() {
+  const [schede, impostaSchede] = useState<Scheda[]>();
+  const [scelta, scegli] = useState("");
+  const [aperti, apri] = useState<string[]>([]);
+  const [errore, impostaErrore] = useState("");
+  const [tentativo, riprova] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    elencaFormati(controller.signal).then(({ formati }) => impostaSchede(formati)).catch((errore: unknown) => {
+      if (!controller.signal.aborted) impostaErrore(messaggio(errore));
+    });
+    return () => controller.abort();
+  }, [tentativo]);
+
+  return (
+    <section className="progettazione" aria-labelledby="titolo-progettazione">
+      <header className="progettazione-intro">
+        <h2 id="titolo-progettazione">Nuovo progetto educativo</h2>
+        {schede && schede.length > 0 && <label>
+          Format di progettazione
+          <select value={scelta} onChange={(evento) => {
+            const id = evento.target.value;
+            scegli(id);
+            if (id) apri((correnti) => correnti.includes(id) ? correnti : [...correnti, id]);
+          }}>
+            <option value="">Scegli un format</option>
+            {schede.map((scheda) => <option key={scheda.id} value={scheda.id}>{scheda.nome}</option>)}
+          </select>
+        </label>}
+      </header>
+      {errore ? <div className="pannello">
+        <p className="errore" role="alert">{errore}</p>
+        <button type="button" onClick={() => { impostaErrore(""); riprova(tentativo + 1); }}>Riprova</button>
+      </div> : !schede ? <p role="status">Caricamento dei format…</p> :
+        schede.length === 0 && <p>Nessun format disponibile.</p>}
+      {aperti.map((id) => <div key={id} hidden={id !== scelta}><CaricaFormato id={id} /></div>)}
+    </section>
+  );
+}
+
+function CaricaFormato({ id }: { id: string }) {
+  const [formato, impostaFormato] = useState<Formato>();
+  const [errore, impostaErrore] = useState("");
+  const [tentativo, riprova] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    leggiFormato(id, controller.signal).then(impostaFormato).catch((errore: unknown) => {
+      if (!controller.signal.aborted) impostaErrore(messaggio(errore));
+    });
+    return () => controller.abort();
+  }, [id, tentativo]);
+  if (errore) return <div className="pannello">
+    <p className="errore" role="alert">{errore}</p>
+    <button type="button" onClick={() => { impostaErrore(""); riprova(tentativo + 1); }}>Riprova</button>
+  </div>;
+  return formato ? <EditorProgetto formato={formato} /> : <p role="status">Caricamento del format…</p>;
+}
+
+function CampoProgetto({ campo, valore, modifica }: {
+  campo: Campo; valore: string; modifica: (valore: string) => void;
+}) {
+  return <label>
+    {campo.etichetta}{campo.obbligatorio && <span className="campo-obbligatorio"> · da compilare</span>}
+    {campo.natura === "contenuto" && campo.resa !== "titolo" && campo.resa !== "in_linea" ?
+      <textarea rows={4} value={valore} onChange={(evento) => modifica(evento.target.value)} /> :
+      <input value={valore} onChange={(evento) => modifica(evento.target.value)} />}
+    {campo.suggerimento && <small>{campo.suggerimento}</small>}
+  </label>;
+}
+
+type RigaAzione = { chiave: number; valori: Valori };
+
+function EditorProgetto({ formato }: { formato: Formato }) {
+  const prossimoId = useRef(0);
+  const modulo = useRef<HTMLFormElement>(null);
+  const [valori, impostaValori] = useState<Valori>({});
+  const [azioni, impostaAzioni] = useState<Record<string, RigaAzione[]>>({});
+  const [quadro, impostaQuadro] = useState<DatiQuadro>();
+  const [attesa, impostaAttesa] = useState(false);
+  const [errore, impostaErrore] = useState("");
+  const [avvisi, impostaAvvisi] = useState<string[]>();
+  const [scaricato, impostaScaricato] = useState(false);
+
+  function invalidaEsito() {
+    impostaAvvisi(undefined);
+    impostaErrore("");
+    impostaScaricato(false);
+  }
+
+  async function invia(scarica: boolean) {
+    if (attesa || !modulo.current?.reportValidity()) return;
+    invalidaEsito();
+    impostaAttesa(true);
+    const dati: Compilazione = {
+      formato_id: formato.id,
+      versione_formato: formato.versione,
+      valori,
+      azioni: Object.fromEntries(Object.entries(azioni).map(([id, righe]) => [id, righe.map((riga) => riga.valori)])),
+      quadro_economico: quadro,
+    };
+    try {
+      const verifica = await verificaProgetto(dati);
+      impostaAvvisi(verifica.avvisi);
+      if (scarica) {
+        const file = await scaricaProgetto(dati);
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${formato.id}.docx`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+        impostaScaricato(true);
+      }
+    } catch (errore) {
+      impostaErrore(messaggio(errore));
+    } finally {
+      impostaAttesa(false);
+    }
+  }
+
+  return (
+    <form ref={modulo} onSubmit={(evento) => { evento.preventDefault(); void invia(false); }}>
+      <div className="pannello progetto-intestazione">
+        <h3>{formato.nome}</h3>
+        {formato.descrizione && <p>{formato.descrizione}</p>}
+      </div>
+      <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
+        {formato.elementi.map((elemento) => {
+          switch (elemento.tipo) {
+            case "campo":
+              return <div className="pannello" key={elemento.id}>
+                <CampoProgetto campo={elemento} valore={valori[elemento.id] ?? ""}
+                  modifica={(valore) => impostaValori({ ...valori, [elemento.id]: valore })} />
+              </div>;
+            case "fisso":
+              return <div className="pannello progetto-testo-fisso" key={elemento.id}>{elemento.testo}</div>;
+            case "firme":
+              return <div className="pannello progetto-firme" key={elemento.id}>
+                {elemento.colonne.map((firma, indice) => <span key={indice}>{firma}</span>)}
+              </div>;
+            case "quadro_economico":
+              return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} modifica={(dati) => {
+                impostaQuadro(dati);
+                invalidaEsito();
+              }} />;
+            case "azioni": {
+              const righe = azioni[elemento.id] ?? [];
+              function aggiorna(nuove: RigaAzione[]) {
+                impostaAzioni({ ...azioni, [elemento.id]: nuove });
+                invalidaEsito();
+              }
+              return <section className="pannello" key={elemento.id}>
+                <h4>{elemento.etichetta}</h4>
+                {elemento.minimo > 0 && <p>Azioni previste dal format: almeno {elemento.minimo}.</p>}
+                {righe.map((riga, indice) => <fieldset key={riga.chiave} className="progetto-riga">
+                  <legend>Azione {indice + 1}</legend>
+                  {elemento.campi.map((campo) => <CampoProgetto key={campo.id} campo={campo}
+                    valore={riga.valori[campo.id] ?? ""} modifica={(valore) => aggiorna(righe.map((corrente) =>
+                      corrente.chiave === riga.chiave ? { ...riga, valori: { ...riga.valori, [campo.id]: valore } } : corrente
+                    ))} />)}
+                  <button type="button" onClick={() => aggiorna(righe.filter((corrente) => corrente.chiave !== riga.chiave))}>
+                    Rimuovi azione {indice + 1}
+                  </button>
+                </fieldset>)}
+                <button type="button" onClick={() => aggiorna([...righe, { chiave: prossimoId.current++, valori: {} }])}>
+                  Aggiungi azione
+                </button>
+              </section>;
+            }
+          }
+        })}
+      </fieldset>
+      <footer className="pannello progetto-comandi">
+        <p>I campi obbligatori vuoti compariranno nel Word come [DA DEFINIRE].</p>
+        <div className="progetto-pulsanti">
+          <button type="submit" disabled={attesa}>Verifica compilazione</button>
+          <button className="progetto-primario" type="button" disabled={attesa} onClick={() => void invia(true)}>
+            Scarica Word
+          </button>
+        </div>
+        {attesa && <p role="status">Elaborazione in corso…</p>}
+        {scaricato && <p role="status">Download del documento avviato.</p>}
+        {errore && <p className="errore" role="alert">{errore}</p>}
+        {avvisi && <div role="status">
+          {avvisi.length === 0 ? <p>Compilazione completa.</p> : <ul className="progetto-avvisi">
+            {avvisi.map((avviso, indice) => <li key={indice}>{avviso}</li>)}
+          </ul>}
+        </div>}
+      </footer>
+    </form>
+  );
+}
