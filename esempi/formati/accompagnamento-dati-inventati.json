@@ -1,0 +1,14 @@
+{
+  "formato_id": "accompagnamento_educativo",
+  "versione_formato": 1,
+  "valori": {
+    "nome_cognome": "NOME DI FANTASIA",
+    "nascita": "01/01/2015 A COMUNE INVENTATO",
+    "residenza": "VIA DI ESEMPIO 1, PAESE INVENTATO",
+    "genitori": "GENITORE A – GENITORE B",
+    "telefono": "000 0000000",
+    "obiettivi": "- Rafforzare l'autonomia nell'organizzazione dei compiti.\n- Favorire la partecipazione alle attività di gruppo.",
+    "attivita": "Incontri settimanali di accompagnamento allo studio e attività di socializzazione nel centro aperto.",
+    "monitoraggio": "Semestrale"
+  }
+}

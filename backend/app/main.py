@@ -19,6 +19,7 @@ from .archivio import (
     TipoNonSupportato,
 )
 from .config import Impostazioni, carica_impostazioni
+from .formati.api import router as router_formati
 
 
 def crea_app(impostazioni: Impostazioni | None = None, sorgente: SorgenteArchivio | None = None) -> FastAPI:
@@ -64,6 +65,8 @@ def crea_app(impostazioni: Impostazioni | None = None, sorgente: SorgenteArchivi
         except Exception as e:  # noqa: BLE001
             raise _errore(e) from e
         return asdict(contenuto)
+
+    app.include_router(router_formati)
 
     # Frontend compilato servito dallo stesso container (facoltativo).
     if imp.cartella_frontend and imp.cartella_frontend.is_dir():

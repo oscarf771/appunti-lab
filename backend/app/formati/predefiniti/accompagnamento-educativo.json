@@ -1,0 +1,36 @@
+{
+  "id": "accompagnamento_educativo",
+  "nome": "Progetto di accompagnamento educativo",
+  "descrizione": "Scheda individuale del Comune (simile a un PEI). Ogni campo è un'etichetta seguita da una tabella a una cella. I dati anagrafici li compila Oscar e non escono mai.",
+  "tipologia": "individuale",
+  "riservatezza": "caso",
+  "ente": "Comune di San Pietro in Cariano",
+  "obbligatorio": true,
+  "versione": 1,
+  "elementi": [
+    {"tipo": "fisso", "id": "intestazione", "stile": "intestazione", "immagine": "stemma-san-pietro-in-cariano.png", "testo": "COMUNE DI SAN PIETRO IN CARIANO\nPROVINCIA DI VERONA"},
+    {"tipo": "fisso", "id": "contatti_ente", "stile": "nota", "testo": "V. Chopin, n° 3 · Tel. 045-6832111 · Fax 045-6801268 · P. I. 00261520233\nwww.comune.sanpietroincariano.vr.it · protocollo@comune.sanpietroincariano.vr.it · PEC: sanpietroincariano.vr@cert.ip-veneto.net"},
+    {"tipo": "fisso", "id": "titolo", "stile": "titolo", "testo": "PROGETTO DI ACCOMPAGNAMENTO EDUCATIVO"},
+
+    {"tipo": "campo", "id": "nome_cognome", "etichetta": "NOME E COGNOME", "natura": "anagrafico"},
+    {"tipo": "campo", "id": "nascita", "etichetta": "DATA DI NASCITA E LUOGO", "natura": "anagrafico"},
+    {"tipo": "campo", "id": "residenza", "etichetta": "INDIRIZZO DI RESIDENZA", "natura": "anagrafico"},
+    {"tipo": "campo", "id": "genitori", "etichetta": "NOME E COGNOME GENITORI", "natura": "anagrafico"},
+    {"tipo": "campo", "id": "telefono", "etichetta": "NUMERO DI TELEFONO", "natura": "anagrafico"},
+
+    {"tipo": "campo", "id": "obiettivi", "etichetta": "OBIETTIVI", "natura": "contenuto", "righe_vuote": 4,
+     "suggerimento": "Obiettivi del percorso, se possibile con indicatori osservabili."},
+    {"tipo": "campo", "id": "attivita", "etichetta": "ATTIVITÀ", "natura": "contenuto", "righe_vuote": 4,
+     "suggerimento": "Attività educative previste e modalità di lavoro."},
+    {"tipo": "campo", "id": "monitoraggio", "etichetta": "MONITORAGGIO", "natura": "contenuto",
+     "suggerimento": "Tempi e strumenti di verifica (es. semestrale)."},
+
+    {"tipo": "campo", "id": "educatore", "etichetta": "EDUCATORE", "natura": "anagrafico", "obbligatorio": false},
+    {"tipo": "campo", "id": "giorni_ora_luogo", "etichetta": "GIORNI, ORA E LUOGO SVOLGIMENTO ATTIVITÀ EDUCATIVE", "natura": "anagrafico", "obbligatorio": false, "righe_vuote": 2},
+
+    {"tipo": "fisso", "id": "consenso_scuola", "grassetto": true, "testo": "La famiglia autorizza i servizi socio-educativi a comunicare con la scuola al fine di ottimizzare l'intervento educativo."},
+    {"tipo": "fisso", "id": "consenso_privacy", "grassetto": true, "testo": "Si autorizza il trattamento dei dati personali.\nL'informativa completa si trova sul sito del Comune, resa in ossequio all'art. 13 del Regolamento 2016/679 (GDPR), ai sensi dell'art. 13 del d.lgs. n. 196/2003 (Codice in materia di protezione dei dati personali) ed è relativa a tutti i dati personali trattati.\nhttps://www.comune.sanpietroincariano.vr.it/privacy-policy"},
+    {"tipo": "firme", "id": "firme_famiglia", "colonne": ["Luogo e data", "Firma dei genitori"]},
+    {"tipo": "fisso", "id": "firma_servizio", "testo": "Per il servizio socio-educativo territoriale ______________________________"}
+  ]
+}
