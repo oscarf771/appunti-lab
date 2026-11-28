@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Progettazione } from "./Progettazione";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.sessionStorage.clear();
+});
 
 it("compila un format e invia al backend voci e azioni del progetto", async () => {
   const titolo = {
@@ -36,7 +39,7 @@ it("compila un format e invia al backend voci e azioni del progetto", async () =
     }
   });
 
-  render(<Progettazione />);
+  const primaApertura = render(<Progettazione />);
   fireEvent.change(await screen.findByLabelText("Format di progettazione"), { target: { value: scheda.id } });
   fireEvent.change(await screen.findByRole("textbox", { name: /^Titolo ·/ }), { target: { value: "Doposcuola" } });
   fireEvent.click(screen.getByRole("button", { name: "Aggiungi azione" }));
@@ -59,4 +62,11 @@ it("compila un format e invia al backend voci e azioni del progetto", async () =
     azioni: { azioni: [{ titolo: "Laboratorio" }] },
     quadro_economico: { voci: [{ gruppo: "1", azione: "Laboratorio", risorsa: "Materiali", importo: "100" }] },
   });
+
+  primaApertura.unmount();
+  render(<Progettazione />);
+  expect(await screen.findByLabelText("Format di progettazione")).toHaveValue(scheda.id);
+  expect(await screen.findByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("Doposcuola");
+  expect(screen.getByRole("textbox", { name: /^Titolo azione/ })).toHaveValue("Laboratorio");
+  expect(screen.getByLabelText("Importo (€)")).toHaveValue(100);
 });
