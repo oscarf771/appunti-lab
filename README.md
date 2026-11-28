@@ -4,7 +4,7 @@ Ambiente web per la **progettazione educativa** a partire dal materiale prodotto
 
 Appunti Lab è un'applicazione **separata** da Appunti. Legge le cartelle create da Appunti **solo in lettura**: non scrive, non sposta e non cancella mai i file originali. Un'eventuale integrazione fra le due app sarà valutata più avanti.
 
-> Stato: **scheletro iniziale (v0.1.0)**. Per ora l'app permette di sfogliare le cartelle di Appunti, vedere in anteprima file di testo, documenti Word (DOCX) e PDF, e (solo dal backend) compilare un format di progettazione, calcolare il quadro economico e generare il DOCX. Interfaccia dei format, ricerca e AI arriveranno nelle fasi successive (vedi [Prossimi passi](#prossimi-passi)).
+> Stato: **scheletro iniziale (v0.1.0)**. Per ora l'app permette di sfogliare le cartelle di Appunti, vedere in anteprima file di testo, documenti Word (DOCX) e PDF, e compilare un format di progettazione, calcolare il quadro economico e scaricare il DOCX dalla sezione **Progettazione**. Ricerca e AI arriveranno nelle fasi successive (vedi [Prossimi passi](#prossimi-passi)).
 
 ## Cosa c'è in questo scheletro
 
@@ -25,7 +25,7 @@ Appunti Lab è un'applicazione **separata** da Appunti. Legge le cartelle create
 La protezione è su tre livelli, così che un errore in uno non basti a modificare i file di Appunti:
 
 1. **Docker**: la cartella di Appunti è montata con `:ro` (`/data/appunti`), il filesystem del container è `read_only` e l'app gira con un utente senza privilegi.
-2. **Backend**: le API espongono solo richieste `GET`. Il modulo `archivio.py` apre i file con `O_RDONLY` e non contiene nessuna operazione di scrittura. L'estrazione di DOCX e PDF (`estrazione.py`) lavora solo sui byte già letti in memoria: non riceve percorsi e non apre file.
+2. **Backend**: le API dell’archivio espongono solo richieste `GET`. Il modulo `archivio.py` apre i file con `O_RDONLY` e non contiene nessuna operazione di scrittura. L'estrazione di DOCX e PDF (`estrazione.py`) lavora solo sui byte già letti in memoria: non riceve percorsi e non apre file.
 3. **Percorsi**: ogni percorso richiesto viene risolto e verificato. Sono bloccati `..`, percorsi assoluti, file e cartelle nascosti e collegamenti simbolici che puntano fuori dalla radice.
 
 ### Sorgenti dell'archivio
@@ -157,7 +157,7 @@ Usa solo dati fittizi o anonimizzati per le prove. Non caricare nel repository m
 Secondo la proposta funzionale v0.1 (Notion):
 
 1. ~~Estrazione del testo da DOCX e PDF~~ (fatto); inventario con hash e metadati, OCR per i PDF scansionati.
-2. ~~Modello dati dei format, quadro economico calcolato e generazione DOCX~~ (fatto, solo backend). Restano: interfaccia per compilare i format, **Aggiungi format** con import di un DOCX vuoto (riconoscendo lo schema "etichetta + tabella a una cella"), salvataggio in AppuntiLab/<anno>, nuovo lavoro con scheda Idea e scelta automatica del format.
+2. ~~Modello dati dei format, quadro economico calcolato e generazione DOCX~~ (fatti, con interfaccia di compilazione). Restano: **Aggiungi format** con import di un DOCX vuoto (riconoscendo lo schema "etichetta + tabella a una cella"), salvataggio in AppuntiLab/<anno>, nuovo lavoro con scheda Idea e scelta automatica del format.
 3. Gateway AI con adattatori Infomaniak e Mistral, ricerca web separata dalla generazione.
 4. Editor della bozza con revisione, versioni ed esportazione DOCX su comando esplicito.
 5. Indicizzazione dell'archivio (PostgreSQL + pgvector) con filtri di autorizzazione per caso.
