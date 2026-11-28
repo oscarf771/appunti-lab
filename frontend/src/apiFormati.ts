@@ -98,3 +98,9 @@ export async function verificaProgetto(dati: Compilazione): Promise<{ avvisi: st
 export async function scaricaProgetto(dati: Compilazione): Promise<Blob> {
   return (await richiesta(`${percorso(dati.formato_id)}/docx`, dati)).blob();
 }
+
+export type DocumentoRenderizzato = { pdf: string; pagine: string[] };
+
+export async function creaAnteprima(dati: Compilazione): Promise<DocumentoRenderizzato> {
+  return (await richiesta(`${percorso(dati.formato_id)}/anteprima`, dati)).json();
+}
