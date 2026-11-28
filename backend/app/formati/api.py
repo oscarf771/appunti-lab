@@ -1,15 +1,18 @@
 """API dei format: consultazione, calcolo del quadro economico, generazione DOCX.
 
-Le richieste POST di questo modulo **non scrivono nulla**: calcolano e restituiscono
-un risultato. Nessuna chiamata a servizi di AI.
+Le richieste POST non modificano l’archivio. La conversione in PDF usa file
+temporanei. Nessuna chiamata a servizi di AI.
 """
 
 from __future__ import annotations
 
+from base64 import b64encode
+
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 
 from .generazione_docx import genera_docx
+from .generazione_pdf import ConversionePDFNonRiuscita, crea_anteprima
 from .libreria import libreria_predefinita
 from .modello import Compilazione, CompilazioneNonValida, DatiQuadro, Formato, verifica
 from .quadro_economico import RisultatoQuadro, calcola
@@ -79,5 +82,19 @@ def scarica_docx(formato_id: str, comp: Compilazione) -> Response:
     return Response(
         dati,
         media_type=MIME_DOCX,
-        headers={"Content-Disposition": f'attachment; filename="{formato.id}.docx"'},
+        headers={"Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="{formato.id}.docx"'},
+    )
+
+
+@router.post("/{formato_id}/anteprima")
+def anteprima_pdf(formato_id: str, comp: Compilazione) -> Response:
+    formato = _formato(formato_id)
+    _compilazione(formato, comp)
+    try:
+        pdf, pagine = crea_anteprima(genera_docx(formato, comp))
+    except ConversionePDFNonRiuscita as errore:
+        raise HTTPException(503, str(errore)) from errore
+    return JSONResponse(
+        {"pdf": b64encode(pdf).decode("ascii"), "pagine": [b64encode(p).decode("ascii") for p in pagine]},
+        headers={"Cache-Control": "no-store"},
     )
