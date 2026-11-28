@@ -1,0 +1,16 @@
+services:
+  appunti-lab:
+    build: .
+    image: appunti-lab:dev
+    ports:
+      - "8000:8000"
+    environment:
+      APPUNTI_ROOT: /data/appunti
+    volumes:
+      # Cartella prodotta da Appunti, montata in SOLA LETTURA (":ro").
+      # Imposta APPUNTI_CARTELLA nel file .env con il percorso reale sul NAS.
+      - ${APPUNTI_CARTELLA:-./esempi/archivio-demo}:/data/appunti:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
