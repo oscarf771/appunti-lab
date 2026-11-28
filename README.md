@@ -94,6 +94,8 @@ Poi apri <http://localhost:8000>. Senza modificare `.env` l'app usa i dati fitti
 
 ## Sviluppo in locale
 
+Per l’anteprima e il PDF servono LibreOffice Writer e Poppler, con i comandi `soffice` e `pdftoppm` nel PATH del server. L’immagine Docker li include.
+
 Backend (dalla cartella `backend/`):
 
 ```bash
@@ -132,9 +134,10 @@ I test usano solo documenti DOCX e PDF fittizi, generati al momento da `backend/
 | GET | `/api/formati/{id}` | Struttura completa di un format |
 | POST | `/api/formati/{id}/quadro-economico` | Calcola i totali del quadro economico dalle voci inviate |
 | POST | `/api/formati/{id}/verifica` | Controlla una compilazione e restituisce i campi da completare |
+| POST | `/api/formati/{id}/anteprima` | Restituisce le pagine dell’anteprima e il PDF da scaricare |
 | POST | `/api/formati/{id}/docx` | Restituisce il DOCX generato dalla compilazione (nessun salvataggio su disco) |
 
-Le richieste `POST` dei format calcolano e restituiscono un risultato: non scrivono file e non chiamano servizi di AI. Una compilazione non valida (campo sconosciuto, parte fissa modificata, format sbagliato) riceve `422`.
+Le richieste `POST` dei format non modificano l’archivio. La conversione PDF usa una cartella temporanea rimossa al termine della richiesta. Una compilazione non valida (campo sconosciuto, parte fissa modificata, format sbagliato) riceve `422`.
 
 I percorsi sono sempre relativi alla radice di Appunti. La risposta di `/api/archivio/file` contiene `testo`, `formato` (`testo`, `docx` o `pdf`), `pagine` (solo PDF; nel testo le pagine sono separate dal carattere `\f`) e `avvisi` (ad esempio PDF scansionato o testo troncato). Codici di errore: `400` percorso non ammesso, `404` non trovato, `413` file troppo grande, `415` formato senza anteprima, `422` documento danneggiato o protetto da password. La documentazione interattiva è su <http://localhost:8000/docs>.
 
