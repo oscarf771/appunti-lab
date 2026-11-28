@@ -211,6 +211,7 @@ class Compilazione(_Base):
     valori: dict[str, str] = Field(default_factory=dict)
     azioni: dict[str, list[dict[str, str]]] = Field(default_factory=dict)
     quadro_economico: DatiQuadro | None = None
+    testi_fissi: dict[ID, str] = Field(default_factory=dict)
 
 
 class CompilazioneNonValida(ValueError):
@@ -237,6 +238,10 @@ def verifica(formato: Formato, comp: Compilazione) -> list[str]:
             errori.append(f"'{chiave}' è una parte fissa del format e non si può compilare")
         elif chiave not in campi:
             errori.append(f"campo sconosciuto: '{chiave}'")
+
+    testi_modificabili = {el.id for el in formato.elementi if isinstance(el, ParteFissa)}
+    for chiave in comp.testi_fissi.keys() - testi_modificabili:
+        errori.append(f"testo fisso sconosciuto: '{chiave}'")
 
     blocchi = {b.id: b for b in formato.blocchi_azioni()}
     for chiave, elenco in comp.azioni.items():
