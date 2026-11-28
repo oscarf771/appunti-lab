@@ -157,12 +157,22 @@ function EditorProgetto({ formato }: { formato: Formato }) {
           applica={(proposta) => {
             impostaValori((correnti) => {
               const aggiornati = { ...correnti };
-              for (const [id, righe] of Object.entries(proposta)) {
+              for (const id of ["obiettivi", "attivita", "monitoraggio"] as const) {
+                const righe = proposta[id];
                 const testo = correnti[id] ?? "";
                 const nuove = righe.map((riga) => `- ${riga}`).filter((riga) => !testo.split("\n").includes(riga));
                 aggiornati[id] = [testo, ...nuove].filter(Boolean).join("\n");
               }
+              if (proposta.educatore && !correnti.educatore?.trim()) aggiornati.educatore = proposta.educatore;
               return aggiornati;
+            });
+            impostaAccompagnamento((corrente) => {
+              const incontri = [...corrente.incontri];
+              for (const incontro of proposta.incontri) {
+                if (!incontri.some((riga) => riga.giorno === incontro.giorno && riga.inizio === incontro.inizio &&
+                  riga.fine === incontro.fine && riga.luogo === incontro.luogo)) incontri.push(incontro);
+              }
+              return { ...corrente, incontri };
             });
             invalidaEsito();
           }} />}
