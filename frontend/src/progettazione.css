@@ -120,8 +120,6 @@
 }
 
 .progetto-riga > button { justify-self: start; }
-.progetto-testo-fisso { white-space: pre-wrap; }
-.progetto-firme { display: flex; flex-wrap: wrap; gap: 20px; }
 
 .progetto-pulsanti {
   display: flex;
@@ -200,3 +198,30 @@
 }
 
 .proposta-educativa button { justify-self: start; }
+
+.progetto-anteprima {
+  display: grid;
+  gap: 14px;
+}
+
+.progetto-pagine {
+  display: grid;
+  gap: 14px;
+  background: var(--sfondo);
+  padding: clamp(4px, 2vw, 16px);
+}
+
+.progetto-pagine img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bordo);
+  box-sizing: border-box;
+}
+
+.progetto-download {
+  padding: 8px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  color: var(--accento);
+}
