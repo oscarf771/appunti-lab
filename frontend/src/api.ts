@@ -17,7 +17,14 @@ export type ContenutoFile = {
   dimensione: number;
   modificato: string;
   testo: string;
+  // "testo" per i file di testo, "docx" e "pdf" per il testo estratto dai documenti.
+  formato?: "testo" | "docx" | "pdf";
+  // Solo PDF: numero di pagine. Nel testo le pagine sono separate da "\f".
+  pagine?: number | null;
+  avvisi?: string[];
 };
+
+export const SEPARATORE_PAGINA = "\f";
 
 async function leggiJson<T>(url: string): Promise<T> {
   const r = await fetch(url);

@@ -25,7 +25,7 @@ def _impronta(radice: Path) -> dict[str, str]:
 def test_elenca_radice_cartelle_prima(radice: Path) -> None:
     voci = ArchivioAppunti(radice).elenca()
     nomi = [v.nome for v in voci]
-    assert nomi == ["Doposcuola", "Grest 2026", "note.md"]
+    assert nomi == ["Documenti", "Doposcuola", "Grest 2026", "note.md"]
     assert voci[0].tipo == "cartella"
 
 
@@ -58,9 +58,9 @@ def test_non_trovato(radice: Path) -> None:
         ArchivioAppunti(radice).elenca("Inesistente")
 
 
-def test_docx_non_ancora_supportato(radice: Path) -> None:
+def test_formati_senza_estrazione(radice: Path) -> None:
     with pytest.raises(TipoNonSupportato):
-        ArchivioAppunti(radice).leggi_testo("Grest 2026/verbale.docx")
+        ArchivioAppunti(radice).leggi_testo("Documenti/vecchio.doc")
 
 
 def test_limite_dimensione(radice: Path) -> None:
@@ -75,6 +75,9 @@ def test_non_modifica_mai_i_file(radice: Path) -> None:
     a.elenca("Grest 2026")
     a.leggi_testo("note.md")
     a.leggi_testo("Grest 2026/trascrizione.txt")
+    a.leggi_testo("Grest 2026/verbale.docx")
+    a.leggi_testo("Grest 2026/programma.pdf")
+    a.leggi_testo("Documenti/scansione.pdf")
     assert _impronta(radice) == prima
 
 
@@ -86,6 +89,8 @@ def test_funziona_su_radice_in_sola_lettura(radice: Path) -> None:
         a = ArchivioAppunti(radice)
         assert a.elenca("Grest 2026")
         assert a.leggi_testo("note.md").testo == "Nota in radice"
+        assert "Verbale" in a.leggi_testo("Grest 2026/verbale.docx").testo
+        assert "Programma" in a.leggi_testo("Grest 2026/programma.pdf").testo
     finally:
         for p in [radice, *radice.rglob("*")]:
             if not p.is_symlink():

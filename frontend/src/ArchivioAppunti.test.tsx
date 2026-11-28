@@ -33,6 +33,64 @@ describe("ArchivioAppunti", () => {
     for (const chiamata of fetchMock.mock.calls) expect(chiamata[1]?.method ?? "GET").toBe("GET");
   });
 
+  it("mostra il testo estratto da un PDF diviso per pagine, con gli avvisi", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.startsWith("/api/archivio/file")) {
+        return risposta({
+          percorso: "programma.pdf",
+          nome: "programma.pdf",
+          dimensione: 2048,
+          modificato: "",
+          testo: "Programma del Grest\fUscita al parco\f",
+          formato: "pdf",
+          pagine: 3,
+          avvisi: ["Non è stato possibile leggere il testo della pagina 3."],
+        });
+      }
+      return risposta({
+        percorso: "",
+        voci: [{ nome: "programma.pdf", percorso: "programma.pdf", tipo: "file", categoria: "documento", dimensione: 2048, modificato: "" }],
+      });
+    });
+
+    render(<ArchivioAppunti />);
+    fireEvent.click(await screen.findByText("programma.pdf", { selector: ".nome" }));
+    expect(await screen.findByText("Programma del Grest")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Pagina 2" })).toHaveTextContent("Uscita al parco");
+    expect(screen.getByRole("region", { name: "Pagina 3" })).toHaveTextContent("Nessun testo in questa pagina.");
+    expect(screen.getByText(/PDF · 3 pagine · 2,0 KB/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("pagina 3");
+  });
+
+  it("mostra il testo estratto da un documento Word", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.startsWith("/api/archivio/file")) {
+        return risposta({
+          percorso: "verbale.docx",
+          nome: "verbale.docx",
+          dimensione: 900,
+          modificato: "",
+          testo: "# Verbale\nAttività | Responsabile",
+          formato: "docx",
+          pagine: null,
+          avvisi: [],
+        });
+      }
+      return risposta({
+        percorso: "",
+        voci: [{ nome: "verbale.docx", percorso: "verbale.docx", tipo: "file", categoria: "documento", dimensione: 900, modificato: "" }],
+      });
+    });
+
+    render(<ArchivioAppunti />);
+    fireEvent.click(await screen.findByText("verbale.docx", { selector: ".nome" }));
+    expect(await screen.findByText(/Attività \| Responsabile/)).toBeInTheDocument();
+    expect(screen.getByText(/Documento Word · 900 B/)).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("mostra il messaggio di errore del backend", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(() => risposta({ detail: "La cartella di Appunti non è montata." }, 503));
     render(<ArchivioAppunti />);

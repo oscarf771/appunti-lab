@@ -8,14 +8,16 @@ uscire dalla radice né con ``..`` né tramite collegamenti simbolici.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Protocol, runtime_checkable
 
+from .estrazione import DocumentoIlleggibile, estrai, formato_estraibile
+
 # Estensioni che il backend sa già restituire come testo.
 ESTENSIONI_TESTO = {".txt", ".md", ".markdown", ".json", ".csv", ".srt", ".vtt", ".html", ".htm", ".xml", ".yaml", ".yml"}
-# Estensioni riconosciute ma non ancora estratte (estrazione prevista nella Fase 1).
+# Documenti: DOCX e PDF vengono estratti come testo, gli altri sono solo elencati.
 ESTENSIONI_DOCUMENTO = {".docx", ".doc", ".pdf", ".odt", ".rtf"}
 ESTENSIONI_AUDIO = {".mp3", ".m4a", ".wav", ".ogg", ".flac", ".aac", ".webm"}
 
@@ -40,6 +42,10 @@ class TipoNonSupportato(ErroreArchivio):
     """Il file non è leggibile come testo."""
 
 
+class DocumentoNonLeggibile(ErroreArchivio):
+    """Il documento è danneggiato, protetto da password o non interpretabile."""
+
+
 @dataclass(frozen=True)
 class Voce:
     nome: str
@@ -57,6 +63,9 @@ class ContenutoFile:
     dimensione: int
     modificato: str
     testo: str
+    formato: str = "testo"  # "testo" | "docx" | "pdf"
+    pagine: int | None = None  # solo PDF; nel testo le pagine sono separate da "\f"
+    avvisi: list[str] = field(default_factory=list)
 
 
 def categoria_di(nome: str) -> str:
@@ -87,15 +96,23 @@ class SorgenteArchivio(Protocol):
 
     def elenca(self, relativo: str = "") -> list[Voce]: ...
 
-    def leggi_testo(self, relativo: str) -> ContenutoFile: ...
+    def leggi_testo(self, relativo: str) -> ContenutoFile:
+        """Testo di un file: file di testo così come sono, DOCX e PDF tramite estrazione."""
+        ...
 
 
 class ArchivioLocale:
     """Sorgente basata su una cartella locale (o montata dal NAS) in sola lettura."""
 
-    def __init__(self, radice: Path, max_byte_lettura: int = 2 * 1024 * 1024) -> None:
+    def __init__(
+        self,
+        radice: Path,
+        max_byte_lettura: int = 2 * 1024 * 1024,
+        max_byte_documento: int = 25 * 1024 * 1024,
+    ) -> None:
         self._radice = Path(radice).resolve()
         self._max_byte = max_byte_lettura
+        self._max_byte_documento = max_byte_documento
 
     @property
     def radice(self) -> Path:
@@ -168,22 +185,44 @@ class ArchivioLocale:
         return voci
 
     def leggi_testo(self, relativo: str) -> ContenutoFile:
-        """Restituisce il contenuto testuale di un file, aprendolo in sola lettura."""
+        """Restituisce il testo di un file, aprendolo in sola lettura.
+
+        I file di testo sono restituiti così come sono; DOCX e PDF vengono letti in
+        memoria e il testo è estratto localmente, senza modificare l'originale.
+        """
         file = self._risolvi(relativo)
         if not file.is_file():
             raise PercorsoNonValido("Il percorso indicato non è un file.")
-        if categoria_di(file.name) != "testo":
+        formato = formato_estraibile(file.name)
+        if categoria_di(file.name) != "testo" and formato is None:
             raise TipoNonSupportato(
-                "Per ora si possono leggere solo file di testo; DOCX e PDF arriveranno con l'estrazione documentale."
+                "Anteprima non disponibile per questo tipo di file: si possono leggere file di testo, DOCX e PDF."
             )
+        limite = self._max_byte if formato is None else self._max_byte_documento
         st = file.stat()
-        if st.st_size > self._max_byte:
-            raise FileTroppoGrande(f"Il file supera il limite di {self._max_byte} byte.")
+        if st.st_size > limite:
+            raise FileTroppoGrande(f"Il file supera il limite di {limite} byte.")
+        dati = self._leggi_byte(file, limite)
+        rel, modificato = self._relativo(file), _iso(st.st_mtime)
+        if formato is None:
+            testo = dati.decode("utf-8", errors="replace")
+            return ContenutoFile(rel, file.name, st.st_size, modificato, testo)
+        try:
+            estratto = estrai(file.name, dati)
+        except DocumentoIlleggibile as e:
+            raise DocumentoNonLeggibile(str(e)) from e
+        return ContenutoFile(
+            rel, file.name, st.st_size, modificato, estratto.testo, estratto.formato, estratto.pagine, list(estratto.avvisi)
+        )
+
+    @staticmethod
+    def _leggi_byte(file: Path, limite: int) -> bytes:
         fd = os.open(file, os.O_RDONLY)
         with os.fdopen(fd, "rb") as f:
-            dati = f.read(self._max_byte + 1)
-        testo = dati.decode("utf-8", errors="replace")
-        return ContenutoFile(self._relativo(file), file.name, st.st_size, _iso(st.st_mtime), testo)
+            dati = f.read(limite + 1)
+        if len(dati) > limite:
+            raise FileTroppoGrande(f"Il file supera il limite di {limite} byte.")
+        return dati
 
 
 # Nome storico, mantenuto per compatibilità.

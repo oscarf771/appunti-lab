@@ -36,5 +36,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .voce .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voce .meta { color: var(--tenue); font-size: 0.8rem; }
 .anteprima pre { white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; }
+.anteprima h2 { margin: 0 0 4px; font-size: 1.15rem; overflow-wrap: anywhere; }
+.dettagli { margin: 0 0 12px; color: var(--tenue); font-size: 0.85rem; }
+.avviso { margin: 0 0 12px; padding: 8px 10px; border-radius: 6px; background: var(--sfondo); border-left: 3px solid var(--accento); font-size: 0.9rem; }
+.pagina { border-top: 1px solid var(--bordo); padding-top: 8px; margin-top: 8px; }
+.pagina h3 { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--tenue); text-transform: uppercase; letter-spacing: 0.04em; }
 .errore { color: var(--errore); }
 .vuoto { color: var(--tenue); }

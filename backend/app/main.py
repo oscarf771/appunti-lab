@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .archivio import (
     ArchivioLocale,
+    DocumentoNonLeggibile,
     FileTroppoGrande,
     NonTrovato,
     PercorsoNonValido,
@@ -22,7 +23,9 @@ from .config import Impostazioni, carica_impostazioni
 
 def crea_app(impostazioni: Impostazioni | None = None, sorgente: SorgenteArchivio | None = None) -> FastAPI:
     imp = impostazioni or carica_impostazioni()
-    archivio: SorgenteArchivio = sorgente or ArchivioLocale(imp.radice_appunti, imp.max_byte_lettura)
+    archivio: SorgenteArchivio = sorgente or ArchivioLocale(
+        imp.radice_appunti, imp.max_byte_lettura, imp.max_byte_documento
+    )
     app = FastAPI(title="Appunti Lab", version=__version__)
 
     def _errore(e: Exception) -> HTTPException:
@@ -32,6 +35,8 @@ def crea_app(impostazioni: Impostazioni | None = None, sorgente: SorgenteArchivi
             return HTTPException(413, str(e))
         if isinstance(e, TipoNonSupportato):
             return HTTPException(415, str(e))
+        if isinstance(e, DocumentoNonLeggibile):
+            return HTTPException(422, str(e))
         if isinstance(e, PercorsoNonValido):
             return HTTPException(400, str(e))
         raise e
