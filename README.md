@@ -43,18 +43,19 @@ Quando si apre un documento Word o PDF, il backend lo legge in memoria (in sola 
 
 ## Format di progettazione
 
-Un **format** è la struttura di un documento da produrre (un progetto individualizzato, un progetto per la comunità, una scheda Grest...). È un file JSON in `backend/app/formati/predefiniti/`, validato all'avvio. Per ora ce ne sono due, ricavati dagli esempi ricevuti:
+Un **format** è la struttura di un documento da produrre (un progetto individualizzato, un progetto per la comunità, una scheda Grest...). È un file JSON in `backend/app/formati/predefiniti/`, validato all'avvio. Sono disponibili tre format:
 
 | Format | Tipo | Riservatezza | Struttura |
 |---|---|---|---|
 | `accompagnamento_educativo` | individuale (simile a un PEI) | caso / minori | intestazione del Comune, dati del minore e dei genitori, Obiettivi, Attività, Monitoraggio, Educatore, Giorni ora e luogo, consensi, firme. Ogni campo è un'etichetta con una tabella a una cella, come nel modulo del Comune |
+| `progetto_aperto` | libero | interno | titolo, testo libero e sezioni aggiuntive con titolo e testo |
 | `progetto_comunita` | per la comunità | generale | titolo, oggetto, premessa, azioni numerate (titolo, proposta, beneficiari), quadro economico, luogo e data, firma del servizio |
 
 Ogni elemento di un format ha una di **tre nature**:
 
 - **campi anagrafici** (`"natura": "anagrafico"`): nome, nascita, residenza, genitori, telefoni, educatore, giorni e luoghi, luogo e data, firmatari. Li compila Oscar a mano e **non vengono mai inviati a un'AI**: la funzione `contenuto_per_ai()` li toglie sempre, ed è l'unica strada prevista per il futuro invio;
 - **campi di contenuto** (`"natura": "contenuto"`): obiettivi, attività, monitoraggio, azioni. Sono la parte che in futuro potrà proporre l'AI;
-- **parti fisse** (`"tipo": "fisso"` e `"tipo": "firme"`): intestazione, consensi, spazi per le firme. Non si possono compilare: una compilazione che prova a cambiarle viene rifiutata.
+- **parti fisse** (`"tipo": "fisso"` e `"tipo": "firme"`): intestazione, consensi, spazi per le firme. I testi fissi si personalizzano dalla scheda **Testi fissi** del format e si salvano nel browser. I file del format e gli spazi per le firme restano quelli predefiniti.
 
 Una **compilazione** contiene i valori dati a un format (`valori`, `azioni`, `quadro_economico`) e non modifica mai il format. I campi obbligatori lasciati vuoti diventano `[DA DEFINIRE]` nel documento; quelli facoltativi restano righe vuote da completare a mano.
 
