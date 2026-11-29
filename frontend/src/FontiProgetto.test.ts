@@ -1,17 +1,19 @@
-import { expect, it } from "vitest";
-import { proponiComunita } from "./FontiProgetto";
+import { afterEach, expect, it, vi } from "vitest";
+import { generaPropostaComunita } from "./apiFormati";
 
-it("ricava i riferimenti dalle fonti e le attività dagli appunti", () => {
-  const risultato = proponiComunita({
-    testo: "Titolo: Doposcuola\nBisogno: difficoltà nei compiti.\nAttività: laboratorio settimanale.",
-    fonti: [
-      { id: "1", nome: "regolamento.txt", testo: "Il Regolamento comunale disciplina l’accesso al centro." },
-      { id: "2", nome: "guida.txt", testo: "L’approccio educativo valorizza il lavoro tra pari." },
-    ],
-  });
-  expect(risultato.valori.titolo).toBe("Doposcuola");
-  expect(risultato.valori.bisogni).toContain("difficoltà nei compiti");
-  expect(risultato.valori.riferimenti_normativi).toContain("[Fonte: regolamento.txt]");
-  expect(risultato.valori.riferimenti_educativi).toContain("[Fonte: guida.txt]");
-  expect(risultato.azioni[0].proposta).toContain("laboratorio settimanale");
+afterEach(() => vi.restoreAllMocks());
+
+it("invia appunti e fonti all’endpoint locale della proposta", async () => {
+  const dati = { testo: "Un doposcuola", fonti: [{ nome: "guida.txt", testo: "Lavoro tra pari" }] };
+  const risposta = { valori: { titolo: "Doposcuola tra pari" }, azioni: [] };
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(risposta));
+  expect(await generaPropostaComunita(dati)).toEqual(risposta);
+  expect(fetch).toHaveBeenCalledWith("/api/formati/progetto_comunita/proposta", expect.objectContaining({
+    method: "POST", body: JSON.stringify(dati),
+  }));
+});
+
+it("se il modello è indisponibile mostra il suo errore", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ detail: "Ollama non raggiungibile" }, { status: 503 }));
+  await expect(generaPropostaComunita({ testo: "Un progetto", fonti: [] })).rejects.toThrow("Ollama non raggiungibile");
 });
