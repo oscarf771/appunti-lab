@@ -107,11 +107,3 @@ export type DocumentoRenderizzato = { pdf: string; pagine: string[] };
 export async function creaAnteprima(dati: Compilazione): Promise<DocumentoRenderizzato> {
   return (await richiesta(`${percorso(dati.formato_id)}/anteprima`, dati)).json();
 }
-
-export type PropostaComunita = { valori: Valori; azioni: Valori[] };
-
-export async function generaPropostaComunita(dati: {
-  testo: string; fonti: { nome: string; testo: string }[];
-}): Promise<PropostaComunita> {
-  return (await richiesta(`${percorso("progetto_comunita")}/proposta`, dati)).json();
-}
