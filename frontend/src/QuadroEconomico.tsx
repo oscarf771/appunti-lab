@@ -43,7 +43,14 @@ const categorie = [
   { gruppo: "assicurazione", azione: "Assicurazione", risorsa: "Assicurazione", importo: "", criterio: "" },
 ] satisfies VoceQuadro[];
 
-export const quadroComunita: DatiQuadro = { ...vuoto, percentuale_gestione: "0", voci: categorie };
+const quadroComunita: DatiQuadro = { ...vuoto, percentuale_gestione: "0", voci: categorie };
+
+export function aggiornaBudgetComunita(precedente?: DatiQuadro): DatiQuadro {
+  if (!precedente) return quadroComunita;
+  const mancanti = categorie.filter((categoria) => !precedente.voci.some((voce) =>
+    voce.gruppo === categoria.gruppo && ("ore" in voce) === ("ore" in categoria)));
+  return { ...precedente, voci: [...mancanti, ...precedente.voci] };
+}
 
 function voceDaCalcolare(voce: VoceQuadro) {
   return "ore" in voce ? Boolean(voce.ore || voce.tariffa) : Boolean(voce.importo);
@@ -98,7 +105,7 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, strutturato, modi
   }
 
   return <section className="pannello">
-    <h4>{quadro.etichetta}</h4>
+    <h4>{strutturato ? "Budget" : quadro.etichetta}</h4>
     <fieldset className="quadro-campi" ref={campi} disabled={attesa}>
       <div className="quadro-griglia">
         <Importo etichetta="Massimale (€)" valore={dati.massimale ?? ""}
@@ -115,7 +122,7 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, strutturato, modi
           onChange={(evento) => aggiorna({ ...dati, nota_costi_diretti: evento.target.value })} />
       </label>
       {dati.voci.map((voce, indice) => {
-        const categoria = strutturato ? categorie.find((c) => c.gruppo === voce.gruppo) : undefined;
+        const categoria = strutturato ? categorie.find((c) => c.gruppo === voce.gruppo && ("ore" in c) === ("ore" in voce)) : undefined;
         const attiva = voceDaCalcolare(voce);
         const indiceRisultato = dati.voci.slice(0, indice).filter(voceDaCalcolare).length;
         const totale = attiva ? risultato?.righe?.[indiceRisultato]?.importo : undefined;
