@@ -124,7 +124,7 @@ def proponi_comunita(materiale: MaterialeProgetto) -> dict:
                        headers={"Content-Type": "application/json"})
     apri = build_opener(ProxyHandler({}), _NonSeguireRedirect())
     try:
-        with apri.open(richiesta, timeout=160) as risposta:
+        with apri.open(richiesta, timeout=450) as risposta:
             esito = json.load(risposta)
         if esito.get("done_reason") == "length":
             raise PropostaNonDisponibile("La bozza è incompleta. Riprova riducendo le informazioni di partenza.")
