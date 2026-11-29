@@ -1,14 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArchivioAppunti } from "./ArchivioAppunti";
 import { Progettazione } from "./Progettazione";
-import { CHIAVE_PAGINA, leggiBozza, salvaBozza } from "./bozza";
+import { CHIAVE_FORMATO, CHIAVE_PAGINA, leggiBozza, salvaBozza } from "./bozza";
 
 export default function App() {
+  const [formatIniziale] = useState(() => new URL(window.location.href).searchParams.get("format") || undefined);
   const [pagina, impostaPagina] = useState<"archivio" | "progettazione">(() =>
-    leggiBozza<string>(CHIAVE_PAGINA) === "progettazione" ? "progettazione" : "archivio");
+    formatIniziale || leggiBozza<string>(CHIAVE_PAGINA) === "progettazione" ? "progettazione" : "archivio");
   const [progettazioneAperta, apriProgettazione] = useState(pagina === "progettazione");
 
+  useEffect(() => {
+    if (!formatIniziale) return;
+    salvaBozza(CHIAVE_PAGINA, "progettazione");
+    salvaBozza(CHIAVE_FORMATO, formatIniziale);
+  }, [formatIniziale]);
+
   function vaiA(destinazione: typeof pagina) {
+    if (destinazione === "archivio") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("format")) {
+        url.searchParams.delete("format");
+        window.history.replaceState(null, "", url);
+      }
+    }
     if (destinazione === "progettazione") apriProgettazione(true);
     impostaPagina(destinazione);
     salvaBozza(CHIAVE_PAGINA, destinazione);
@@ -29,7 +43,7 @@ export default function App() {
       </header>
       <main>
         <div hidden={pagina !== "archivio"}><ArchivioAppunti /></div>
-        {progettazioneAperta && <div hidden={pagina !== "progettazione"}><Progettazione /></div>}
+        {progettazioneAperta && <div hidden={pagina !== "progettazione"}><Progettazione formatIniziale={formatIniziale} /></div>}
       </main>
     </div>
   );
