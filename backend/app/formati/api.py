@@ -1,7 +1,7 @@
 """API dei format: consultazione, calcolo del quadro economico, generazione DOCX.
 
 Le richieste POST non modificano l’archivio. La conversione in PDF usa file
-temporanei. Nessuna chiamata a servizi di AI.
+temporanei. La proposta per la comunità usa un modello Ollama locale.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from .generazione_docx import genera_docx
 from .generazione_pdf import ConversionePDFNonRiuscita, crea_anteprima
 from .libreria import libreria_predefinita
 from .modello import Compilazione, CompilazioneNonValida, DatiQuadro, Formato, verifica
+from .proposta_comunita import MaterialeProgetto, PropostaNonDisponibile, proponi_comunita
 from .quadro_economico import RisultatoQuadro, calcola
 
 MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -77,6 +78,15 @@ async def estrai_fonte(nome: str, richiesta: Request) -> JSONResponse:
     except (DocumentoIlleggibile, UnicodeDecodeError) as errore:
         raise HTTPException(422, "Impossibile estrarre il testo da questo documento.") from errore
     return JSONResponse({"testo": testo, "avvisi": avvisi}, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/progetto_comunita/proposta")
+def proposta_comunita(materiale: MaterialeProgetto) -> JSONResponse:
+    try:
+        proposta = proponi_comunita(materiale)
+    except PropostaNonDisponibile as errore:
+        raise HTTPException(503, str(errore)) from errore
+    return JSONResponse(proposta, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/{formato_id}")
