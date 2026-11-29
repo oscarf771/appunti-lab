@@ -206,6 +206,8 @@ def _campo(doc: DocumentoDocx, campo: Campo, valore: str) -> None:
         return
 
     # resa "paragrafo"
+    if testo is None and campo.righe_vuote == 0:
+        return
     if campo.mostra_etichetta:
         doc.add_heading(campo.etichetta, level=2)
     if testo is None:
