@@ -1,0 +1,235 @@
+.navigazione-lab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.navigazione-lab button,
+.progettazione button {
+  padding: 8px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--testo);
+  font: inherit;
+  cursor: pointer;
+}
+
+.navigazione-lab button[aria-pressed="true"] {
+  border-color: var(--accento);
+  color: var(--accento);
+  font-weight: 650;
+}
+
+.progettazione {
+  max-width: 850px;
+  margin-inline: auto;
+}
+
+.progettazione-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.progettazione-intro h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.progettazione form,
+.progetto-campi,
+.quadro-campi {
+  display: grid;
+  gap: 12px;
+}
+
+.progettazione .pannello {
+  padding: clamp(14px, 2.5vw, 24px);
+}
+
+.progettazione h3,
+.progettazione h4 {
+  margin: 0 0 10px;
+}
+
+.progettazione h4 { font-size: 1.1rem; }
+.progettazione p { margin: 0 0 12px; }
+.progettazione p:last-child { margin-bottom: 0; }
+
+.progettazione label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.progettazione label small,
+.campo-obbligatorio {
+  color: var(--tenue);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.progettazione label:has(.campo-obbligatorio) {
+  display: block;
+}
+
+.progettazione label:has(.campo-obbligatorio) :is(input, textarea, small) {
+  display: block;
+  margin-top: 6px;
+}
+
+.progettazione :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--bordo);
+  border-radius: 7px;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: inherit;
+  font-weight: 400;
+}
+
+.progettazione textarea { resize: vertical; }
+
+.progettazione fieldset {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.progettazione .progetto-riga {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+}
+
+.progetto-riga legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.progetto-riga > button { justify-self: start; }
+
+.progetto-pulsanti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progetto-comandi > [role] { margin-top: 12px; }
+.progetto-avvisi { list-style: disc; padding-left: 20px; }
+
+.progettazione .progetto-primario {
+  border-color: transparent;
+  background: #266251;
+  color: white;
+  font-weight: 650;
+}
+
+.progettazione button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.progettazione :focus-visible,
+.navigazione-lab :focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: 2px;
+}
+
+.quadro-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 12px;
+}
+
+.quadro-risultato dl { margin: 16px 0 10px; }
+
+.quadro-risultato dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bordo);
+}
+
+.quadro-risultato dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.quadro-totale { font-weight: 700; }
+
+@media (max-width: 620px) {
+  .progettazione-intro { display: grid; }
+}
+
+.accompagnamento-campo,
+.proposta-educativa {
+  display: grid;
+  gap: 14px;
+}
+
+.accompagnamento-campo h4 { margin: 0; }
+
+.proposta-educativa {
+  padding: 16px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  background: var(--sfondo);
+}
+
+.proposta-educativa ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+  margin-top: 6px;
+}
+
+.proposta-educativa button { justify-self: start; }
+
+.progetto-anteprima {
+  display: grid;
+  gap: 14px;
+}
+
+.progetto-pagine {
+  display: grid;
+  gap: 14px;
+  background: var(--sfondo);
+  padding: clamp(4px, 2vw, 16px);
+}
+
+.progetto-pagine img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bordo);
+  box-sizing: border-box;
+}
+
+.progetto-download {
+  padding: 8px 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  color: var(--accento);
+}
+
+.progetto-intestazione { margin-bottom: 12px; }
+
+.progetto-intestazione button[aria-pressed="true"] {
+  border-color: var(--accento);
+  color: var(--accento);
+  font-weight: 650;
+}

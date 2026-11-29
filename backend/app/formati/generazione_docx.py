@@ -12,8 +12,10 @@ import re
 
 from docx import Document
 from docx.document import Document as DocumentoDocx
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 from docx.table import _Cell
 
@@ -46,7 +48,9 @@ def genera_docx(formato: Formato, comp: Compilazione) -> bytes:
     doc = _nuovo_documento(formato)
     for el in formato.elementi:
         if isinstance(el, ParteFissa):
-            _parte_fissa(doc, el)
+            testo = comp.testi_fissi.get(el.id, el.testo)
+            if testo.strip() or el.immagine:
+                _parte_fissa(doc, el, testo)
         elif isinstance(el, Campo):
             _campo(doc, el, comp.valori.get(el.id, ""))
         elif isinstance(el, Azioni):
@@ -115,14 +119,14 @@ def _scrivi_testo(contenitore, testo: str, allineamento=None, grassetto: bool = 
             p.alignment = allineamento
 
 
-def _parte_fissa(doc: DocumentoDocx, el: ParteFissa) -> None:
+def _parte_fissa(doc: DocumentoDocx, el: ParteFissa, testo: str) -> None:
     allinea = _ALLINEAMENTI.get(el.allineamento or "")
     if el.immagine:
         p = doc.add_paragraph()
         p.alignment = allinea if allinea is not None else WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(4)
         p.add_run().add_picture(str(CARTELLA_IMMAGINI / el.immagine), height=Mm(el.altezza_immagine_mm))
-    for riga in _paragrafi(el.testo):
+    for riga in _paragrafi(testo) if testo.strip() else []:
         p = doc.add_paragraph()
         run = p.add_run(riga)
         run.bold = el.grassetto or el.stile in ("intestazione", "titolo")
@@ -169,11 +173,24 @@ def _campo(doc: DocumentoDocx, campo: Campo, valore: str) -> None:
         tabella = doc.add_table(rows=1, cols=1)
         tabella.style = "Table Grid"
         cella: _Cell = tabella.rows[0].cells[0]
+        cella.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        margini = OxmlElement("w:tcMar")
+        for lato, valore in (("top", "80"), ("left", "120"), ("bottom", "80"), ("right", "120")):
+            margine = OxmlElement(f"w:{lato}")
+            margine.set(qn("w:w"), valore)
+            margine.set(qn("w:type"), "dxa")
+            margini.append(margine)
+        cella._tc.get_or_add_tcPr().insert_element_before(margini, "w:vAlign")
+        if allinea is None:
+            allinea = WD_ALIGN_PARAGRAPH.LEFT
         if testo is None:
             for _ in range(max(campo.righe_vuote, 1) - 1):
                 cella.add_paragraph()
         else:
             _scrivi_testo(cella, testo, allinea, primo=cella.paragraphs[0])
+        for paragrafo in cella.paragraphs:
+            paragrafo.paragraph_format.space_before = Pt(0)
+            paragrafo.paragraph_format.space_after = Pt(0)
         return
 
     if campo.resa == "in_linea":
@@ -189,6 +206,8 @@ def _campo(doc: DocumentoDocx, campo: Campo, valore: str) -> None:
         return
 
     # resa "paragrafo"
+    if testo is None and campo.righe_vuote == 0:
+        return
     if campo.mostra_etichetta:
         doc.add_heading(campo.etichetta, level=2)
     if testo is None:
@@ -201,8 +220,9 @@ def _campo(doc: DocumentoDocx, campo: Campo, valore: str) -> None:
 
 def _azioni(doc: DocumentoDocx, blocco: Azioni, elenco: list[dict[str, str]]) -> None:
     if not elenco:
-        doc.add_heading(blocco.etichetta, level=1)
-        doc.add_paragraph(SEGNAPOSTO_DA_DEFINIRE)
+        if blocco.minimo > 0:
+            doc.add_heading(blocco.etichetta, level=1)
+            doc.add_paragraph(SEGNAPOSTO_DA_DEFINIRE)
         return
     for numero, azione in enumerate(elenco, start=1):
         titolo = azione.get(blocco.campo_titolo, "").strip() or SEGNAPOSTO_DA_DEFINIRE

@@ -6,6 +6,9 @@ services:
       - "8000:8000"
     environment:
       APPUNTI_ROOT: /data/appunti
+      INFOMANIAK_API_TOKEN: ${INFOMANIAK_API_TOKEN:-}
+      INFOMANIAK_PRODUCT_ID: ${INFOMANIAK_PRODUCT_ID:-}
+      INFOMANIAK_MODELLO: ${INFOMANIAK_MODELLO:-mistralai/Mistral-Small-4-119B-2603}
     volumes:
       # Cartella prodotta da Appunti, montata in SOLA LETTURA (":ro").
       # Imposta APPUNTI_CARTELLA nel file .env con il percorso reale sul NAS.

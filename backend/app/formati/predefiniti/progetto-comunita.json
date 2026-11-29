@@ -1,15 +1,19 @@
 {
   "id": "progetto_comunita",
   "nome": "Progetto per la comunità con quadro economico",
-  "descrizione": "Proposta argomentata di utilizzo di un fondo: oggetto, premessa, azioni numerate con proposta e beneficiari, quadro economico calcolato dal programma, luogo e data, firma del servizio. Ricavato da «Educativo Limited Edition 2026».",
+  "descrizione": "Proposta argomentata di utilizzo di un fondo: contesto, bisogni, finalità, obiettivi, riferimenti e attività, quadro economico calcolato dal programma, luogo e data, firma del servizio. Ricavato da «Educativo Limited Edition 2026».",
   "tipologia": "comunita",
   "riservatezza": "generale",
   "versione": 1,
   "elementi": [
     {"tipo": "campo", "id": "titolo", "etichetta": "Titolo del progetto", "natura": "contenuto", "resa": "titolo"},
-    {"tipo": "campo", "id": "oggetto", "etichetta": "Oggetto:", "natura": "contenuto", "resa": "in_linea"},
-    {"tipo": "campo", "id": "premessa", "etichetta": "Premessa", "natura": "contenuto", "resa": "paragrafo"},
-    {"tipo": "azioni", "id": "azioni", "etichetta": "Azioni", "campo_titolo": "titolo", "campi": [
+    {"tipo": "campo", "id": "premessa", "etichetta": "Contesto", "natura": "contenuto", "resa": "paragrafo"},
+    {"tipo": "campo", "id": "bisogni", "etichetta": "Bisogni", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "finalita", "etichetta": "Finalità", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "obiettivi", "etichetta": "Obiettivi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "riferimenti_normativi", "etichetta": "Riferimenti normativi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "riferimenti_educativi", "etichetta": "Riferimenti educativi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "azioni", "id": "azioni", "etichetta": "Attività e azioni", "campo_titolo": "titolo", "campi": [
       {"tipo": "campo", "id": "titolo", "etichetta": "Titolo dell'azione", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false},
       {"tipo": "campo", "id": "proposta", "etichetta": "Proposta", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false,
        "suggerimento": "Cosa si propone, ore e costi ipotizzati. Distinguere sempre le stime dai dati certi."},

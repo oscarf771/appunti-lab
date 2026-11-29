@@ -13,6 +13,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     APPUNTI_ROOT=/data/appunti \
     APPUNTI_LAB_FRONTEND=/app/frontend
 WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app

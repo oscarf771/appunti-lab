@@ -75,7 +75,7 @@ def _testo_docx(dati: bytes) -> str:
 
 def test_libreria_contiene_i_due_format() -> None:
     lib = libreria_predefinita()
-    assert set(lib) == {"accompagnamento_educativo", "progetto_comunita"}
+    assert set(lib) == {"accompagnamento_educativo", "progetto_aperto", "progetto_comunita"}
     assert lib["accompagnamento_educativo"].riservatezza == "caso"
     assert lib["progetto_comunita"].riservatezza == "generale"
     assert lib["progetto_comunita"].quadro() is not None
@@ -322,7 +322,7 @@ def _client(tmp_path: Path) -> TestClient:
 def test_api_elenco_e_dettaglio(tmp_path: Path) -> None:
     c = _client(tmp_path)
     ids = {f["id"] for f in c.get("/api/formati").json()["formati"]}
-    assert ids == {"accompagnamento_educativo", "progetto_comunita"}
+    assert ids == {"accompagnamento_educativo", "progetto_aperto", "progetto_comunita"}
     assert c.get("/api/formati/progetto_comunita").json()["elementi"][0]["id"] == "titolo"
     assert c.get("/api/formati/inesistente").status_code == 404
 
@@ -350,6 +350,25 @@ def test_api_docx(tmp_path: Path) -> None:
         json={"formato_id": "accompagnamento_educativo", "valori": {"intestazione": "x"}},
     )
     assert errata.status_code == 422
+
+
+def test_api_anteprima(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from base64 import b64decode
+
+    def renderizza(docx: bytes) -> tuple[bytes, list[bytes]]:
+        assert "Zeno Inventato" in _testo_docx(docx)
+        return b"%PDF-prova", [b"pagina 1", b"pagina 2"]
+
+    monkeypatch.setattr("app.formati.api.crea_anteprima", renderizza)
+    risposta = _client(tmp_path).post(
+        "/api/formati/accompagnamento_educativo/anteprima",
+        json=_accompagnamento().model_dump(mode="json"),
+    )
+    assert risposta.status_code == 200
+    assert risposta.headers["cache-control"] == "no-store"
+    anteprima = risposta.json()
+    assert b64decode(anteprima["pdf"]) == b"%PDF-prova"
+    assert [b64decode(p) for p in anteprima["pagine"]] == [b"pagina 1", b"pagina 2"]
 
 
 def test_api_verifica(tmp_path: Path) -> None:
@@ -398,3 +417,51 @@ def test_immagine_mancante_rifiutata(tmp_path: Path) -> None:
     (tmp_path / "prova.json").write_text(json.dumps(formato), encoding="utf-8")
     with pytest.raises(ValueError, match="immagine mancante"):
         carica_cartella(tmp_path)
+
+
+def test_testi_fissi_personalizzati_e_allineamento_celle() -> None:
+    formato = libreria_predefinita()["accompagnamento_educativo"]
+    dati = _accompagnamento()
+    dati.testi_fissi = {"contatti_ente": "Recapito di prova"}
+    documento = Document(io.BytesIO(genera_docx(formato, dati)))
+    paragrafi = [p.text for p in documento.paragraphs]
+    assert "Recapito di prova" in paragrafi
+    assert not any("V. Chopin" in p for p in paragrafi)
+    assert next(el for el in formato.elementi if el.id == "contatti_ente").testo.startswith("V. Chopin")
+    cella = documento.tables[0].cell(0, 0)
+    assert cella.vertical_alignment.name == "CENTER"
+    assert cella.paragraphs[0].alignment.name == "LEFT"
+    assert cella.paragraphs[0].paragraph_format.space_after.pt == 0
+    dati.testi_fissi = {"obiettivi": "Non è una parte fissa"}
+    with pytest.raises(CompilazioneNonValida):
+        genera_docx(formato, dati)
+
+
+def test_progetto_aperto_con_sezioni_facoltative() -> None:
+    formato = libreria_predefinita()["progetto_aperto"]
+    dati = Compilazione(formato_id=formato.id, valori={"titolo": "Progetto di prova", "testo": "Contesto iniziale"})
+    testo = _testo_docx(genera_docx(formato, dati))
+    assert "Contesto iniziale" in testo and SEGNAPOSTO_DA_DEFINIRE not in testo
+    dati.azioni = {"sezioni": [{"titolo": "Risorse", "testo": "Biblioteca e materiali"}]}
+    testo = _testo_docx(genera_docx(formato, dati))
+    assert "Risorse" in testo and "Biblioteca e materiali" in testo
+
+
+def test_fonti_caricate_e_personale_comunita(tmp_path: Path) -> None:
+    c = _client(tmp_path)
+    fonte = c.post("/api/formati/fonti/estrai?nome=linee-guida.txt", content="Linee guida educative".encode())
+    assert fonte.json()["testo"] == "Linee guida educative"
+    assert c.post("/api/formati/fonti/estrai?nome=esempio.zip", content=b"zip").status_code == 415
+
+    risposta = c.post("/api/formati/progetto_comunita/quadro-economico", json={
+        "percentuale_gestione": 0, "percentuale_iva": 0,
+        "voci": [
+            {"gruppo": "personale", "azione": "Personale", "risorsa": "Educatori", "numero_educatori": 2,
+             "ore": 10, "tariffa": 25, "categoria_ore": "educative"},
+            {"gruppo": "gestione", "azione": "Gestione", "risorsa": "Spese di gestione", "importo": 45},
+        ],
+    })
+    assert risposta.status_code == 200
+    assert risposta.json()["ore_educative"] == "20"
+    assert risposta.json()["righe"][0]["importo"] == "500.00"
+    assert risposta.json()["totale"] == "545.00"

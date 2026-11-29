@@ -1,0 +1,17 @@
+{
+  "id": "progetto_aperto",
+  "nome": "Progetto aperto",
+  "descrizione": "Scrivi un progetto a testo libero e aggiungi le sezioni che ti servono.",
+  "tipologia": "percorso",
+  "riservatezza": "interno",
+  "elementi": [
+    {"tipo": "campo", "id": "titolo", "etichetta": "Titolo del progetto", "natura": "contenuto", "resa": "titolo"},
+    {"tipo": "campo", "id": "testo", "etichetta": "Testo libero", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false, "obbligatorio": false, "righe_vuote": 0,
+     "suggerimento": "Descrivi il progetto con la struttura che preferisci."},
+    {"tipo": "azioni", "id": "sezioni", "etichetta": "Sezioni personalizzate", "campo_titolo": "titolo", "numerate": false, "minimo": 0,
+     "campi": [
+       {"tipo": "campo", "id": "titolo", "etichetta": "Titolo della sezione", "natura": "contenuto", "resa": "titolo"},
+       {"tipo": "campo", "id": "testo", "etichetta": "Testo della sezione", "natura": "contenuto", "resa": "paragrafo", "mostra_etichetta": false}
+     ]}
+  ]
+}
