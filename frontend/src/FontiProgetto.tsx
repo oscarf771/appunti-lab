@@ -103,13 +103,14 @@ export function FontiProgetto({ materiale, modifica, applica }: {
   }
 
   return <section className="pannello accompagnamento-campo">
-    <h4>Informazioni di partenza e fonti</h4>
-    <label>Dati e idea del progetto
+    <h4>Idea di progetto</h4>
+    <label>Descrivi l’idea di progetto
       <textarea rows={6} disabled={attesa} maxLength={40000} value={materiale.testo}
         placeholder="Descrivi l’idea, il contesto, i destinatari, i bisogni e le attività già ipotizzate."
         onChange={(e) => modifica({ ...materiale, testo: e.target.value })} />
     </label>
-    <label>Allega documenti
+    <h4>Documenti e fonti</h4>
+    <label>Carica file dal computer
       <input type="file" multiple accept=".pdf,.docx,.txt,.md,.csv" disabled={attesa} onChange={(e) => {
         const file = Array.from(e.target.files ?? []);
         e.target.value = "";
