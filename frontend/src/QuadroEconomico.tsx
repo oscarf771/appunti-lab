@@ -35,13 +35,32 @@ const vuoto: DatiQuadro = {
   nota_costi_diretti: "",
 };
 
-export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
+const categorie = [
+  { gruppo: "personale", azione: "Personale", risorsa: "Educatori", ore: "", tariffa: "",
+    numero_educatori: 1, categoria_ore: "educative" },
+  { gruppo: "materiale", azione: "Materiale", risorsa: "Materiale", importo: "", criterio: "" },
+  { gruppo: "gestione", azione: "Spese di gestione", risorsa: "Spese di gestione", importo: "", criterio: "" },
+  { gruppo: "assicurazione", azione: "Assicurazione", risorsa: "Assicurazione", importo: "", criterio: "" },
+] satisfies VoceQuadro[];
+
+export const quadroComunita: DatiQuadro = { ...vuoto, percentuale_gestione: "0", voci: categorie };
+
+function voceDaCalcolare(voce: VoceQuadro) {
+  return "ore" in voce ? Boolean(voce.ore || voce.tariffa) : Boolean(voce.importo);
+}
+
+export function quadroPerDocumento(dati: DatiQuadro | undefined): DatiQuadro | undefined {
+  return dati && { ...dati, voci: dati.voci.filter(voceDaCalcolare) };
+}
+
+export function QuadroEconomico({ formatoId, quadro, iniziale, strutturato, modifica }: {
   formatoId: string;
   quadro: Quadro;
   iniziale?: DatiQuadro;
+  strutturato?: boolean;
   modifica: (dati: DatiQuadro) => void;
 }) {
-  const [dati, impostaDati] = useState(iniziale ?? vuoto);
+  const [dati, impostaDati] = useState(iniziale ?? (strutturato ? quadroComunita : vuoto));
   const [chiavi, impostaChiavi] = useState(() => dati.voci.map((_, indice) => indice));
   const prossimaChiave = useRef(chiavi.length);
   const campi = useRef<HTMLFieldSetElement>(null);
@@ -70,7 +89,7 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
     impostaErrore("");
     impostaAttesa(true);
     try {
-      impostaRisultato(await calcolaQuadro(formatoId, dati));
+      impostaRisultato(await calcolaQuadro(formatoId, quadroPerDocumento(dati) ?? dati));
     } catch (errore) {
       impostaErrore(errore instanceof Error ? errore.message : "Calcolo non riuscito.");
     } finally {
@@ -96,11 +115,15 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
           onChange={(evento) => aggiorna({ ...dati, nota_costi_diretti: evento.target.value })} />
       </label>
       {dati.voci.map((voce, indice) => {
+        const categoria = strutturato ? categorie.find((c) => c.gruppo === voce.gruppo) : undefined;
+        const attiva = voceDaCalcolare(voce);
+        const indiceRisultato = dati.voci.slice(0, indice).filter(voceDaCalcolare).length;
+        const totale = attiva ? risultato?.righe?.[indiceRisultato]?.importo : undefined;
         const base = { gruppo: voce.gruppo, azione: voce.azione, risorsa: voce.risorsa };
         return <fieldset key={chiavi[indice]} className="progetto-riga">
-          <legend>Voce di costo {indice + 1}</legend>
+          <legend>{categoria ? categoria.azione : `Voce di costo ${indice + 1}`}</legend>
           <div className="quadro-griglia">
-            <label>Gruppo (es. 1)
+            {!categoria && <><label>Gruppo (es. 1)
               <input required pattern={String.raw`.*\S.*`} value={voce.gruppo}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, gruppo: evento.target.value })} />
             </label>
@@ -108,12 +131,13 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
               <input required pattern={String.raw`.*\S.*`} value={voce.azione}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, azione: evento.target.value })} />
             </label>
-            <label>Risorsa
+            </>}
+            <label>{categoria?.gruppo === "personale" ? "Educatori / ruolo" : "Risorsa"}
               <input required pattern={String.raw`.*\S.*`} value={voce.risorsa}
                 onChange={(evento) => aggiornaVoce(indice, { ...voce, risorsa: evento.target.value })} />
             </label>
           </div>
-          <label>Tipo di costo
+          {!categoria && <label>Tipo di costo
             <select value={"ore" in voce ? "ore" : "quota"} onChange={(evento) => aggiornaVoce(indice,
               evento.target.value === "ore"
                 ? { ...base, ore: "", tariffa: "", categoria_ore: null }
@@ -122,12 +146,17 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
               <option value="quota">Quota forfettaria</option>
               <option value="ore">Ore e tariffa</option>
             </select>
-          </label>
+          </label>}
           <div className="quadro-griglia" key={"ore" in voce ? "ore" : "quota"}>
             {"ore" in voce ? <>
-              <Importo etichetta="Ore" valore={voce.ore} obbligatorio positivo
+              {categoria?.gruppo === "personale" && <label>Numero di educatori
+                <input type="number" min={1} max={100000} step={1} required={attiva}
+                  value={voce.numero_educatori ?? ""} onChange={(evento) =>
+                    aggiornaVoce(indice, { ...voce, numero_educatori: evento.target.value ? evento.target.valueAsNumber : undefined })} />
+              </label>}
+              <Importo etichetta={categoria?.gruppo === "personale" ? "Ore per educatore" : "Ore"} valore={voce.ore} obbligatorio={!categoria || attiva} positivo
                 modifica={(ore) => aggiornaVoce(indice, { ...voce, ore })} />
-              <Importo etichetta="Tariffa oraria (€)" valore={voce.tariffa} obbligatorio
+              <Importo etichetta="Tariffa oraria (€)" valore={voce.tariffa} obbligatorio={!categoria || attiva}
                 modifica={(tariffa) => aggiornaVoce(indice, { ...voce, tariffa })} />
               <label>Categoria delle ore
                 <select value={voce.categoria_ore ?? ""} onChange={(evento) => {
@@ -141,7 +170,7 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
                 </select>
               </label>
             </> : <>
-              <Importo etichetta="Importo (€)" valore={voce.importo} obbligatorio
+              <Importo etichetta="Importo (€)" valore={voce.importo} obbligatorio={!categoria}
                 modifica={(importo) => aggiornaVoce(indice, { ...voce, importo })} />
               <label>Criterio della quota
                 <input value={voce.criterio}
@@ -149,6 +178,7 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
               </label>
             </>}
           </div>
+          {totale !== undefined && <p>Totale voce <strong>{euro.format(Number(totale))}</strong></p>}
           <button type="button" onClick={() => {
             impostaChiavi(chiavi.filter((_, i) => i !== indice));
             aggiorna({ ...dati, voci: dati.voci.filter((_, i) => i !== indice) });
@@ -156,6 +186,11 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, modifica }: {
         </fieldset>;
       })}
       <div className="progetto-pulsanti">
+        {strutturato && categorie.filter((c) => !dati.voci.some((v) => v.gruppo === c.gruppo) || c.gruppo === "personale")
+          .map((c) => <button key={c.gruppo} type="button" onClick={() => {
+            impostaChiavi([...chiavi, prossimaChiave.current++]);
+            aggiorna({ ...dati, voci: [...dati.voci, c] });
+          }}>Aggiungi {c.azione.toLowerCase()}</button>)}
         <button type="button" onClick={() => {
           impostaChiavi([...chiavi, prossimaChiave.current++]);
           aggiorna({ ...dati, voci: [...dati.voci, { gruppo: "", azione: "", risorsa: "", importo: "", criterio: "" }] });
