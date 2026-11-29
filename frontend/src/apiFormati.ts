@@ -64,7 +64,7 @@ export type Compilazione = {
 const radice = "/api/formati";
 
 async function richiesta(url: string, dati?: object, signal?: AbortSignal): Promise<Response> {
-  const risposta = await fetch(url, dati === undefined ? { signal } : {
+  const risposta = await fetch(url, dati === undefined ? { signal, cache: "no-store" } : {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dati),
