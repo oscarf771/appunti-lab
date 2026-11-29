@@ -28,7 +28,8 @@ export function proponiComunita(materiale: Materiale) {
     ...materiale.fonti.flatMap((fonte) => estratti(fonte.testo).map((frase) => ({ frase, fonte: fonte.nome }))),
   ];
   const cerca = (criterio: RegExp, massimo = 3) => dati.filter(({ frase }) => criterio.test(frase)).slice(0, massimo);
-  const cita = ({ frase, fonte }: typeof dati[number]) => fonte ? `${frase} [Fonte: ${fonte}]` : frase;
+  const cita = ({ frase, fonte }: typeof dati[number]) => fonte ? `${frase} [Fonte: ${fonte}]` :
+    frase.replace(/^(?:contesto|bisogni?|finalità|obiettivi?|attività|destinatari)\s*:\s*/i, "");
   const elenco = (criterio: RegExp, daDocumenti = false) => (daDocumenti
     ? [...dati.filter((v) => v.fonte), ...dati.filter((v) => !v.fonte)].filter(({ frase }) => criterio.test(frase)).slice(0, 5)
     : cerca(criterio)).map((voce) => `- ${cita(voce)}`).join("\n");
@@ -36,9 +37,14 @@ export function proponiComunita(materiale: Materiale) {
   const titolo = primaRiga.match(/^titolo\s*:\s*(.+)/i)?.[1] ??
     (primaRiga.length <= 90 && !/[.!?]$/.test(primaRiga) && !primaRiga.includes(":") ? primaRiga : "");
   const destinatari = cerca(criteri.destinatari, 1).map(cita).join("");
+  const passaggiContesto = dati.filter(({ frase }) =>
+    !/^titolo\s*:/i.test(frase) && !/^(?:bisogni?|finalità|obiettivi?|attività)\s*:/i.test(frase) &&
+    !criteri.riferimenti_normativi.test(frase)).slice(0, 3);
+  const contesto = passaggiContesto.map(cita).join("\n\n") ||
+    (titolo ? `Il progetto «${titolo}» prende avvio dai bisogni descritti nella proposta.` : "");
   const valori: Valori = {
     titolo,
-    premessa: dati.filter(({ frase }) => !criteri.riferimenti_normativi.test(frase)).slice(0, 3).map(cita).join("\n\n"),
+    premessa: contesto,
     bisogni: elenco(criteri.bisogni) || "Rilevare con i destinatari quali esigenze sono prioritarie e quali risorse sono già disponibili.",
     finalita: elenco(criteri.finalita) || "Sostenere la partecipazione dei destinatari e dare una risposta condivisa ai bisogni emersi.",
     obiettivi: elenco(criteri.obiettivi) || "Concordare con i destinatari un risultato osservabile e rilevare partecipazione e riscontro a fine attività.",
@@ -46,7 +52,8 @@ export function proponiComunita(materiale: Materiale) {
     riferimenti_educativi: elenco(criteri.riferimenti_educativi, true),
   };
   const azioni = cerca(criteri.attivita).map((voce, i) => ({
-    titolo: `Attività ${i + 1}`, proposta: cita(voce), beneficiari: destinatari,
+    titolo: voce.frase.match(/^attività\s*:\s*(.{1,75})(?:[.!?]|$)/i)?.[1] ?? `Attività ${i + 1}`,
+    proposta: cita(voce), beneficiari: destinatari,
   }));
   if (!azioni.length) azioni.push({ titolo: "Rilevazione e progettazione condivisa",
     proposta: "Organizzare un incontro iniziale per rilevare i bisogni, scegliere un’attività pilota e definire come valutarla.", beneficiari: destinatari });
