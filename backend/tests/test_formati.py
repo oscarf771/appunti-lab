@@ -445,3 +445,23 @@ def test_progetto_aperto_con_sezioni_facoltative() -> None:
     dati.azioni = {"sezioni": [{"titolo": "Risorse", "testo": "Biblioteca e materiali"}]}
     testo = _testo_docx(genera_docx(formato, dati))
     assert "Risorse" in testo and "Biblioteca e materiali" in testo
+
+
+def test_fonti_caricate_e_personale_comunita(tmp_path: Path) -> None:
+    c = _client(tmp_path)
+    fonte = c.post("/api/formati/fonti/estrai?nome=linee-guida.txt", content="Linee guida educative".encode())
+    assert fonte.json()["testo"] == "Linee guida educative"
+    assert c.post("/api/formati/fonti/estrai?nome=esempio.zip", content=b"zip").status_code == 415
+
+    risposta = c.post("/api/formati/progetto_comunita/quadro-economico", json={
+        "percentuale_gestione": 0, "percentuale_iva": 0,
+        "voci": [
+            {"gruppo": "personale", "azione": "Personale", "risorsa": "Educatori", "numero_educatori": 2,
+             "ore": 10, "tariffa": 25, "categoria_ore": "educative"},
+            {"gruppo": "gestione", "azione": "Gestione", "risorsa": "Spese di gestione", "importo": 45},
+        ],
+    })
+    assert risposta.status_code == 200
+    assert risposta.json()["ore_educative"] == "20"
+    assert risposta.json()["righe"][0]["importo"] == "500.00"
+    assert risposta.json()["totale"] == "545.00"
