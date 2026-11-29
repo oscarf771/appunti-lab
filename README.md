@@ -61,7 +61,7 @@ Una **compilazione** contiene i valori dati a un format (`valori`, `azioni`, `qu
 
 ### Fonti del progetto per la comunità
 
-Il format propone una prima compilazione a partire dagli appunti e dalle fonti scelte nell’Archivio Appunti o caricate dal computer. Appunti Lab estrae il testo da PDF con testo selezionabile, DOCX, TXT, Markdown e CSV. Le proposte si elaborano nel browser con regole e passaggi citati dai materiali forniti. Le bozze conservano il testo estratto nella scheda del browser. Configura `APPUNTI_CARTELLA` con la cartella dell’archivio sul NAS per usare le fonti reali.
+Il format propone una prima compilazione a partire dagli appunti e dalle fonti scelte nell’Archivio Appunti o caricate dal computer. Appunti Lab estrae il testo da PDF con testo selezionabile, DOCX, TXT, Markdown e CSV. La prima bozza si genera tramite Infomaniak AI Services. Quando premi **Proponi prima compilazione**, il server invia a Infomaniak il testo dell’idea, i nomi delle fonti selezionate e alcuni estratti. Il modulo riporta il nome delle fonti citate. Per le prove usa dati fittizi. Le bozze conservano il testo estratto nella scheda del browser. Configura `APPUNTI_CARTELLA` con la cartella dell’archivio sul NAS per usare le fonti reali.
 
 ### Quadro economico
 
@@ -96,6 +96,10 @@ docker compose up --build
 ```
 
 Poi apri <http://localhost:8000>. Senza modificare `.env` l'app usa i dati fittizi di `esempi/archivio-demo`.
+
+## Configurare Infomaniak
+
+Imposta sul server `INFOMANIAK_API_TOKEN` e `INFOMANIAK_PRODUCT_ID`. Il modello predefinito è `mistralai/Mistral-Small-4-119B-2603`; puoi scegliere un altro modello di chat disponibile sul prodotto con `INFOMANIAK_MODELLO`. Per Docker Compose usa il file locale `.env`, escluso da Git. Senza credenziali puoi compilare e usare il resto dell’app. Proteggi l’accesso all’istanza prima di attivare il token su una rete condivisa.
 
 ## Sviluppo in locale
 
@@ -137,6 +141,7 @@ I test usano solo documenti DOCX e PDF fittizi, generati al momento da `backend/
 | GET | `/api/archivio/file?percorso=…` | Testo di un file: file di testo (`.md`, `.txt`, `.json`, `.csv`, `.srt`, …) o testo estratto da DOCX e PDF |
 | GET | `/api/formati` | Elenco dei format disponibili |
 | GET | `/api/formati/{id}` | Struttura completa di un format |
+| POST | `/api/formati/progetto_comunita/proposta` | Genera una bozza tramite Infomaniak |
 | POST | `/api/formati/fonti/estrai?nome=…` | Estrae il testo da un file ricevuto nel corpo della richiesta |
 | POST | `/api/formati/{id}/quadro-economico` | Calcola i totali del quadro economico dalle voci inviate |
 | POST | `/api/formati/{id}/verifica` | Controlla una compilazione e restituisce i campi da completare |
@@ -167,6 +172,6 @@ Secondo la proposta funzionale v0.1 (Notion):
 
 1. ~~Estrazione del testo da DOCX e PDF~~ (fatto); inventario con hash e metadati, OCR per i PDF scansionati.
 2. ~~Modello dati dei format, quadro economico calcolato e generazione DOCX~~ (fatti, con interfaccia di compilazione). Restano: **Aggiungi format** con import di un DOCX vuoto (riconoscendo lo schema "etichetta + tabella a una cella"), salvataggio in AppuntiLab/<anno>, nuovo lavoro con scheda Idea e scelta automatica del format.
-3. Gateway AI con adattatori Infomaniak e Mistral, ricerca web separata dalla generazione.
+3. ~~Prima bozza via Infomaniak per il progetto per la comunità~~ (fatto); altri adattatori e ricerca web separata.
 4. Editor della bozza con revisione, versioni ed esportazione DOCX su comando esplicito.
 5. Indicizzazione dell'archivio (PostgreSQL + pgvector) con filtri di autorizzazione per caso.
