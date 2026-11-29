@@ -86,13 +86,14 @@ class RisultatoQuadro(BaseModel):
 
 def _criterio(voce: Voce) -> str:
     if voce.ore is not None and voce.tariffa is not None:
-        return f"{formatta_numero(voce.ore)} ore × €{formatta_numero(voce.tariffa)}"
+        calcolo = f"{formatta_numero(voce.ore)} ore × €{formatta_numero(voce.tariffa)}"
+        return f"{voce.numero_educatori} × {calcolo}" if voce.numero_educatori else calcolo
     return voce.criterio or "Quota proposta"
 
 
 def _importo(voce: Voce) -> Decimal:
     if voce.ore is not None and voce.tariffa is not None:
-        return arrotonda(voce.ore * voce.tariffa)
+        return arrotonda(voce.ore * voce.tariffa * (voce.numero_educatori or 1))
     assert voce.importo is not None  # garantito dalla validazione di Voce
     return arrotonda(voce.importo)
 
@@ -127,7 +128,7 @@ def calcola(dati: DatiQuadro, parametri: QuadroEconomico | None = None) -> Risul
         )
         per_gruppo[voce.gruppo] = per_gruppo.get(voce.gruppo, ZERO) + importo
         if voce.categoria_ore and voce.ore is not None:
-            ore[voce.categoria_ore] += voce.ore
+            ore[voce.categoria_ore] += voce.ore * (voce.numero_educatori or 1)
 
     diretti = sum(per_gruppo.values(), ZERO)
     gestione = arrotonda(diretti * pct_gestione / 100)
