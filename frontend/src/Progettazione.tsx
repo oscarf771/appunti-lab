@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { creaAnteprima, elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
 import type { Campo, Compilazione, DatiQuadro, DocumentoRenderizzato, Formato, Scheda, Valori } from "./apiFormati";
-import { QuadroEconomico } from "./QuadroEconomico";
+import { quadroComunita, quadroPerDocumento, QuadroEconomico } from "./QuadroEconomico";
 import { CHIAVE_FORMATO, leggiBozza, salvaBozza } from "./bozza";
 import { ACCOMPAGNAMENTO, Anamnesi, CampoAccompagnamento, campoStrutturato, datiVuoti, valoriPerWord } from "./Accompagnamento";
 import type { DatiAccompagnamento } from "./Accompagnamento";
+import { FontiProgetto, materialeVuoto, proponiComunita, type Materiale } from "./FontiProgetto";
 import { leggiTestiFissi, TestiFissi } from "./TestiFissi";
 import "./progettazione.css";
 
@@ -86,7 +87,7 @@ function CampoProgetto({ campo, valore, modifica }: {
 
 type RigaAzione = { chiave: number; valori: Valori };
 type Anteprima = { dati: Compilazione; documento: DocumentoRenderizzato };
-type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento };
+type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento; materiale?: Materiale; ultimaProposta?: ReturnType<typeof proponiComunita> };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
   const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
@@ -95,7 +96,10 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const modulo = useRef<HTMLFormElement>(null);
   const [valori, impostaValori] = useState<Valori>(iniziale?.valori ?? {});
   const [azioni, impostaAzioni] = useState<Record<string, RigaAzione[]>>(iniziale?.azioni ?? {});
-  const [quadro, impostaQuadro] = useState<DatiQuadro | undefined>(iniziale?.quadro);
+  const comunita = formato.id === "progetto_comunita" && formato.elementi.some((el) => el.id === "bisogni");
+  const [quadro, impostaQuadro] = useState<DatiQuadro | undefined>(iniziale?.quadro ?? (comunita ? quadroComunita : undefined));
+  const [materiale, impostaMateriale] = useState(iniziale?.materiale ?? materialeVuoto);
+  const [ultimaProposta, impostaUltimaProposta] = useState(iniziale?.ultimaProposta);
   const individuale = formato.id === ACCOMPAGNAMENTO;
   const [accompagnamento, impostaAccompagnamento] = useState(iniziale?.accompagnamento ?? datiVuoti);
   const [bozzaSalvata, impostaBozzaSalvata] = useState<boolean>();
@@ -109,8 +113,8 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const [apriTestiFissi, impostaApriTestiFissi] = useState(false);
 
   useEffect(() => {
-    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro, accompagnamento: individuale ? accompagnamento : undefined }));
-  }, [chiaveBozza, valori, azioni, quadro, individuale, accompagnamento]);
+    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro, accompagnamento: individuale ? accompagnamento : undefined, materiale: comunita ? materiale : undefined, ultimaProposta }));
+  }, [chiaveBozza, valori, azioni, quadro, individuale, accompagnamento, comunita, materiale, ultimaProposta]);
 
   function invalidaEsito() {
     impostaAvvisi(undefined);
@@ -126,7 +130,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
       versione_formato: formato.versione,
       valori: individuale ? valoriPerWord(valori, accompagnamento) : valori,
       azioni: Object.fromEntries(Object.entries(azioni).map(([id, righe]) => [id, righe.map((riga) => riga.valori)])),
-      quadro_economico: quadro,
+      quadro_economico: comunita ? quadroPerDocumento(quadro) : quadro,
       testi_fissi: Object.fromEntries(elementiFissi.filter((el) => Object.hasOwn(testiFissi, el.id))
         .map((el) => [el.id, testiFissi[el.id]])),
     };
@@ -161,6 +165,19 @@ function EditorProgetto({ formato }: { formato: Formato }) {
         <div hidden={apriTestiFissi}>
           <form ref={modulo} onSubmit={(evento) => { evento.preventDefault(); void invia(false); }}>
             <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
+              {comunita && <FontiProgetto materiale={materiale} modifica={impostaMateriale} applica={(proposta) => {
+                impostaValori((correnti) => ({ ...proposta.valori, ...Object.fromEntries(
+                  Object.entries(correnti).filter(([id, valore]) => valore.trim() && valore !== ultimaProposta?.valori[id]),
+                ) }));
+                const nuoveAzioni = proposta.azioni.map((valori) => ({ chiave: prossimoId.current++, valori }));
+                impostaAzioni((correnti) => {
+                  const righe = correnti.azioni ?? [];
+                  const coincidono = JSON.stringify(righe.map((riga) => riga.valori)) === JSON.stringify(ultimaProposta?.azioni);
+                  return righe.length && !coincidono ? correnti : { ...correnti, azioni: nuoveAzioni };
+                });
+                impostaUltimaProposta(proposta);
+                invalidaEsito();
+              }} />}
               {individuale && <Anamnesi testo={accompagnamento.anamnesi}
                 modifica={(anamnesi) => impostaAccompagnamento({ ...accompagnamento, anamnesi })}
                 applica={(proposta) => {
@@ -202,7 +219,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
                   case "firme":
                     return null;
                   case "quadro_economico":
-                    return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} iniziale={iniziale?.quadro} modifica={(dati) => {
+                    return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} strutturato={comunita} iniziale={iniziale?.quadro} modifica={(dati) => {
                       impostaQuadro(dati);
                       invalidaEsito();
                     }} />;
