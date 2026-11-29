@@ -174,6 +174,7 @@ class Voce(_Base):
     azione: str = Field(min_length=1, description="Nome mostrato in tabella, es. '3) Vitamine'")
     risorsa: str = Field(min_length=1)
     ore: Decimal | None = Field(default=None, gt=0)
+    numero_educatori: int | None = Field(default=None, ge=1, le=100000)
     tariffa: Decimal | None = Field(default=None, ge=0)
     importo: Decimal | None = Field(default=None, ge=0)
     criterio: str | None = None
@@ -188,6 +189,8 @@ class Voce(_Base):
             raise ValueError("con le ore serve anche la tariffa (e viceversa)")
         if not a_ore and self.importo is None:
             raise ValueError("indica ore e tariffa oppure un importo")
+        if self.numero_educatori is not None and self.ore is None:
+            raise ValueError("il numero di educatori vale solo per le voci a ore")
         if self.categoria_ore and self.ore is None:
             raise ValueError("categoria_ore vale solo per le voci a ore")
         return self
@@ -234,6 +237,8 @@ def verifica(formato: Formato, comp: Compilazione) -> list[str]:
     fissi = formato.id_fissi()
     campi = {c.id: c for c in formato.campi()}
     for chiave in comp.valori:
+        if formato.id == "progetto_comunita" and chiave == "oggetto":
+            continue  # Compatibilità con le compilazioni archiviate.
         if chiave in fissi:
             errori.append(f"'{chiave}' è una parte fissa del format e non si può compilare")
         elif chiave not in campi:
