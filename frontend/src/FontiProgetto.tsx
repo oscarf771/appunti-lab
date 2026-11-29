@@ -116,7 +116,7 @@ export function FontiProgetto({ materiale, modifica, applica }: {
       onClick={() => void genera()}>
       {generando ? "Elaborazione in corso…" : "Proponi prima compilazione"}
     </button></div>
-    {generando && <p role="status">Il modello sta elaborando la bozza. L’operazione può richiedere circa un minuto.</p>}
+    {generando && <p role="status">Il modello sta elaborando la bozza. L’operazione può richiedere alcuni minuti.</p>}
     {erroreProposta && <p className="errore" role="alert">{erroreProposta}</p>}
     {messaggio && <p role="status">{messaggio}</p>}
   </section>;
