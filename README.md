@@ -61,7 +61,7 @@ Una **compilazione** contiene i valori dati a un format (`valori`, `azioni`, `qu
 
 ### Fonti del progetto per la comunità
 
-Il format propone una prima compilazione a partire dagli appunti e dalle fonti scelte nell’Archivio Appunti o caricate dal computer. Appunti Lab estrae il testo da PDF con testo selezionabile, DOCX, TXT, Markdown e CSV. Una prima bozza viene elaborata da Ollama in locale. Il server passa al modello l’idea e passaggi selezionati da ogni fonte. I riferimenti riportano il nome del documento e sono verificati contro il testo estratto. Le bozze conservano il testo estratto nella scheda del browser. Configura `APPUNTI_CARTELLA` con la cartella dell’archivio sul NAS per usare le fonti reali.
+Il format propone una prima compilazione a partire dagli appunti e dalle fonti scelte nell’Archivio Appunti o caricate dal computer. Appunti Lab estrae il testo da PDF con testo selezionabile, DOCX, TXT, Markdown e CSV. Le proposte si elaborano nel browser con regole e passaggi citati dai materiali forniti. Le bozze conservano il testo estratto nella scheda del browser. Configura `APPUNTI_CARTELLA` con la cartella dell’archivio sul NAS per usare le fonti reali.
 
 ### Quadro economico
 
@@ -98,8 +98,6 @@ docker compose up --build
 Poi apri <http://localhost:8000>. Senza modificare `.env` l'app usa i dati fittizi di `esempi/archivio-demo`.
 
 ## Sviluppo in locale
-
-Per la prima compilazione del progetto per la comunità avvia Ollama e installa il modello con `ollama pull qwen3:4b`. Il server usa `http://127.0.0.1:11434` come impostazione predefinita. Se Appunti Lab gira in Docker, imposta `APPUNTI_OLLAMA_URL` con l’indirizzo dell’istanza Ollama locale raggiungibile dal container.
 
 Per l’anteprima e il PDF servono LibreOffice Writer e Poppler, con i comandi `soffice` e `pdftoppm` nel PATH del server. L’immagine Docker li include.
 
@@ -139,7 +137,6 @@ I test usano solo documenti DOCX e PDF fittizi, generati al momento da `backend/
 | GET | `/api/archivio/file?percorso=…` | Testo di un file: file di testo (`.md`, `.txt`, `.json`, `.csv`, `.srt`, …) o testo estratto da DOCX e PDF |
 | GET | `/api/formati` | Elenco dei format disponibili |
 | GET | `/api/formati/{id}` | Struttura completa di un format |
-| POST | `/api/formati/progetto_comunita/proposta` | Elabora una bozza con il modello Ollama locale |
 | POST | `/api/formati/fonti/estrai?nome=…` | Estrae il testo da un file ricevuto nel corpo della richiesta |
 | POST | `/api/formati/{id}/quadro-economico` | Calcola i totali del quadro economico dalle voci inviate |
 | POST | `/api/formati/{id}/verifica` | Controlla una compilazione e restituisce i campi da completare |
@@ -158,8 +155,6 @@ I percorsi sono sempre relativi alla radice di Appunti. La risposta di `/api/arc
 | `APPUNTI_MAX_BYTE_LETTURA` | `2097152` | Dimensione massima di un file di testo restituito |
 | `APPUNTI_MAX_BYTE_DOCUMENTO` | `26214400` | Dimensione massima di un DOCX o PDF da cui estrarre il testo |
 | `APPUNTI_LAB_FRONTEND` | `/app/frontend` (nel container) | Cartella del frontend compilato servito dal backend |
-| `APPUNTI_OLLAMA_URL` | `http://127.0.0.1:11434` | Indirizzo dell’istanza Ollama locale |
-| `APPUNTI_OLLAMA_MODELLO` | `qwen3:4b` | Modello locale per la bozza del progetto per la comunità |
 | `APPUNTI_CARTELLA` | `./esempi/archivio-demo` | Solo per Docker Compose: cartella dell'host da montare in sola lettura |
 
 ## Privacy
