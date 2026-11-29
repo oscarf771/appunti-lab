@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { creaAnteprima, elencaFormati, leggiFormato, scaricaProgetto, verificaProgetto } from "./apiFormati";
-import type { Campo, Compilazione, DatiQuadro, DocumentoRenderizzato, Formato, Scheda, Valori } from "./apiFormati";
+import type { Campo, Compilazione, DatiQuadro, DocumentoRenderizzato, Formato, PropostaComunita, Scheda, Valori } from "./apiFormati";
 import { aggiornaBudgetComunita, quadroPerDocumento, QuadroEconomico } from "./QuadroEconomico";
 import { CHIAVE_FORMATO, leggiBozza, salvaBozza } from "./bozza";
 import { ACCOMPAGNAMENTO, Anamnesi, CampoAccompagnamento, campoStrutturato, datiVuoti, valoriPerWord } from "./Accompagnamento";
 import type { DatiAccompagnamento } from "./Accompagnamento";
-import { FontiProgetto, materialeVuoto, proponiComunita, type Materiale } from "./FontiProgetto";
+import { FontiProgetto, materialeVuoto, type Materiale } from "./FontiProgetto";
 import { leggiTestiFissi, TestiFissi } from "./TestiFissi";
 import "./progettazione.css";
 
@@ -92,7 +92,7 @@ function CampoProgetto({ campo, valore, modifica }: {
 
 type RigaAzione = { chiave: number; valori: Valori };
 type Anteprima = { dati: Compilazione; documento: DocumentoRenderizzato };
-type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento; materiale?: Materiale; budgetComunitaAggiornato?: boolean; ultimaProposta?: ReturnType<typeof proponiComunita> };
+type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento; materiale?: Materiale; budgetComunitaAggiornato?: boolean; ultimaProposta?: PropostaComunita };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
   const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
