@@ -49,7 +49,7 @@ Un **format** è la struttura di un documento da produrre (un progetto individua
 |---|---|---|---|
 | `accompagnamento_educativo` | individuale (simile a un PEI) | caso / minori | intestazione del Comune, dati del minore e dei genitori, Obiettivi, Attività, Monitoraggio, Educatore, Giorni ora e luogo, consensi, firme. Ogni campo è un'etichetta con una tabella a una cella, come nel modulo del Comune |
 | `progetto_aperto` | libero | interno | titolo, testo libero e sezioni aggiuntive con titolo e testo |
-| `progetto_comunita` | per la comunità | generale | titolo, oggetto, premessa, azioni numerate (titolo, proposta, beneficiari), quadro economico, luogo e data, firma del servizio |
+| `progetto_comunita` | per la comunità | generale | fonti e appunti, titolo, contesto, bisogni, finalità, obiettivi, riferimenti, attività numerate e quadro economico |
 
 Ogni elemento di un format ha una di **tre nature**:
 
@@ -59,11 +59,15 @@ Ogni elemento di un format ha una di **tre nature**:
 
 Una **compilazione** contiene i valori dati a un format (`valori`, `azioni`, `quadro_economico`) e non modifica mai il format. I campi obbligatori lasciati vuoti diventano `[DA DEFINIRE]` nel documento; quelli facoltativi restano righe vuote da completare a mano.
 
+### Fonti del progetto per la comunità
+
+Il format propone una prima compilazione a partire dagli appunti e dalle fonti scelte nell’Archivio Appunti o caricate dal computer. Appunti Lab estrae il testo da PDF con testo selezionabile, DOCX, TXT, Markdown e CSV. Le proposte si elaborano nel browser con regole e passaggi citati dai materiali forniti. Le bozze conservano il testo estratto nella scheda del browser. Configura `APPUNTI_CARTELLA` con la cartella dell’archivio sul NAS per usare le fonti reali.
+
 ### Quadro economico
 
 Ore, tariffe e quote sono dati; **tutti i totali li calcola il programma** (`backend/app/formati/quadro_economico.py`), con `Decimal` e arrotondamento al centesimo:
 
-1. ogni voce vale `ore × tariffa` oppure il suo importo forfettario (mai entrambi);
+1. ogni voce vale `ore × tariffa` oppure il suo importo forfettario. Per il personale puoi indicare anche quanti educatori svolgono quelle ore;
 2. totali per azione e costi diretti; ore educative e specialistiche sommate a parte;
 3. gestione = 5% dei costi diretti, subtotale, IVA = 5% del subtotale (percentuali modificabili per format o per singolo progetto);
 4. totale, disponibilità rispetto al massimale e avviso se il massimale è superato.
@@ -133,6 +137,7 @@ I test usano solo documenti DOCX e PDF fittizi, generati al momento da `backend/
 | GET | `/api/archivio/file?percorso=…` | Testo di un file: file di testo (`.md`, `.txt`, `.json`, `.csv`, `.srt`, …) o testo estratto da DOCX e PDF |
 | GET | `/api/formati` | Elenco dei format disponibili |
 | GET | `/api/formati/{id}` | Struttura completa di un format |
+| POST | `/api/formati/fonti/estrai?nome=…` | Estrae il testo da un file ricevuto nel corpo della richiesta |
 | POST | `/api/formati/{id}/quadro-economico` | Calcola i totali del quadro economico dalle voci inviate |
 | POST | `/api/formati/{id}/verifica` | Controlla una compilazione e restituisce i campi da completare |
 | POST | `/api/formati/{id}/anteprima` | Restituisce le pagine dell’anteprima e il PDF da scaricare |
