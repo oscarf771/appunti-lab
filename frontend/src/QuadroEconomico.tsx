@@ -165,6 +165,17 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, strutturato, modi
                 modifica={(ore) => aggiornaVoce(indice, { ...voce, ore })} />
               <Importo etichetta="Tariffa oraria (€)" valore={voce.tariffa} obbligatorio={!categoria || attiva}
                 modifica={(tariffa) => aggiornaVoce(indice, { ...voce, tariffa })} />
+              <label>Tipo di ore
+                <select value={voce.tipo_ore ?? ""} onChange={(evento) => {
+                  const valore = evento.target.value;
+                  const tipo_ore = valore === "frontali" || valore === "back_office" ? valore : null;
+                  aggiornaVoce(indice, { ...voce, tipo_ore });
+                }}>
+                  <option value="">Non classificate</option>
+                  <option value="frontali">Frontali (attività in presenza)</option>
+                  <option value="back_office">Back office (programmazione, riunioni, verifiche)</option>
+                </select>
+              </label>
               <label>Categoria delle ore
                 <select value={voce.categoria_ore ?? ""} onChange={(evento) => {
                   const valore = evento.target.value;
@@ -211,6 +222,12 @@ export function QuadroEconomico({ formatoId, quadro, iniziale, strutturato, modi
       <dl>
         {risultato.totali_azione.map((azione) =>
           <div key={azione.gruppo}><dt>{azione.etichetta}</dt><dd>{euro.format(Number(azione.totale))}</dd></div>)}
+        {risultato.ore_frontali !== undefined && <>
+          <div><dt>Ore-persona frontali</dt><dd>{numero.format(Number(risultato.ore_frontali))}</dd></div>
+          <div><dt>Ore-persona di back office</dt><dd>{numero.format(Number(risultato.ore_back_office ?? 0))}</dd></div>
+          {Number(risultato.ore_non_classificate ?? 0) > 0 &&
+            <div><dt>Ore-persona non classificate</dt><dd>{numero.format(Number(risultato.ore_non_classificate))}</dd></div>}
+        </>}
         <div><dt>Costi diretti</dt><dd>{euro.format(Number(risultato.totale_costi_diretti))}</dd></div>
         <div><dt>Gestione ({numero.format(Number(risultato.percentuale_gestione))}%)</dt><dd>{euro.format(Number(risultato.gestione))}</dd></div>
         <div><dt>Subtotale</dt><dd>{euro.format(Number(risultato.subtotale))}</dd></div>
