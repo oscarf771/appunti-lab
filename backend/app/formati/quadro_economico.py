@@ -66,6 +66,9 @@ class TotaleAzione(BaseModel):
 class RisultatoQuadro(BaseModel):
     righe: list[RigaCalcolata]
     totali_azione: list[TotaleAzione]
+    ore_frontali: Decimal
+    ore_back_office: Decimal
+    ore_non_classificate: Decimal
     ore_educative: Decimal
     ore_specialistiche: Decimal
     descrizione_costi_diretti: str
@@ -87,7 +90,10 @@ class RisultatoQuadro(BaseModel):
 def _criterio(voce: Voce) -> str:
     if voce.ore is not None and voce.tariffa is not None:
         calcolo = f"{formatta_numero(voce.ore)} ore × €{formatta_numero(voce.tariffa)}"
-        return f"{voce.numero_educatori} × {calcolo}" if voce.numero_educatori else calcolo
+        if voce.numero_educatori:
+            calcolo = f"{voce.numero_educatori} × {calcolo}"
+        etichetta = {"frontali": "Frontali", "back_office": "Back office"}.get(voce.tipo_ore)
+        return f"{etichetta}: {calcolo}" if etichetta else calcolo
     return voce.criterio or "Quota proposta"
 
 
@@ -115,6 +121,7 @@ def calcola(dati: DatiQuadro, parametri: QuadroEconomico | None = None) -> Risul
     righe: list[RigaCalcolata] = []
     per_gruppo: dict[str, Decimal] = {}
     ore = {"educative": Decimal(0), "specialistiche": Decimal(0)}
+    ore_per_tipo = dict.fromkeys(("frontali", "back_office", None), Decimal(0))
     for voce in dati.voci:
         importo = _importo(voce)
         righe.append(
@@ -127,8 +134,11 @@ def calcola(dati: DatiQuadro, parametri: QuadroEconomico | None = None) -> Risul
             )
         )
         per_gruppo[voce.gruppo] = per_gruppo.get(voce.gruppo, ZERO) + importo
-        if voce.categoria_ore and voce.ore is not None:
-            ore[voce.categoria_ore] += voce.ore * (voce.numero_educatori or 1)
+        if voce.ore is not None:
+            ore_persona = voce.ore * (voce.numero_educatori or 1)
+            ore_per_tipo[voce.tipo_ore] += ore_persona
+            if voce.categoria_ore:
+                ore[voce.categoria_ore] += ore_persona
 
     diretti = sum(per_gruppo.values(), ZERO)
     gestione = arrotonda(diretti * pct_gestione / 100)
@@ -149,12 +159,23 @@ def calcola(dati: DatiQuadro, parametri: QuadroEconomico | None = None) -> Risul
         avvisi.append("Il quadro economico non ha ancora voci.")
 
     descrizione = _descrizione_ore(ore["educative"], ore["specialistiche"])
+    if ore_per_tipo["frontali"] or ore_per_tipo["back_office"]:
+        ripartizione = (
+            f"Ore frontali: {formatta_numero(ore_per_tipo['frontali'])}; "
+            f"back office: {formatta_numero(ore_per_tipo['back_office'])}"
+        )
+        if ore_per_tipo[None]:
+            ripartizione += f"; non classificate: {formatta_numero(ore_per_tipo[None])}"
+        descrizione = f"{descrizione}. {ripartizione}" if descrizione else ripartizione
     if dati.nota_costi_diretti:
         descrizione = f"{descrizione}; {dati.nota_costi_diretti}" if descrizione else dati.nota_costi_diretti
 
     return RisultatoQuadro(
         righe=righe,
         totali_azione=[TotaleAzione(gruppo=g, etichetta=f"Totale azione {g}", totale=t) for g, t in per_gruppo.items()],
+        ore_frontali=ore_per_tipo["frontali"],
+        ore_back_office=ore_per_tipo["back_office"],
+        ore_non_classificate=ore_per_tipo[None],
         ore_educative=ore["educative"],
         ore_specialistiche=ore["specialistiche"],
         descrizione_costi_diretti=descrizione,

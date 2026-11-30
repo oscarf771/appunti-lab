@@ -27,7 +27,7 @@ export type Formato = Scheda & { elementi: Elemento[] };
 
 type BaseVoce = { gruppo: string; azione: string; risorsa: string };
 export type VoceQuadro = BaseVoce & (
-  | { ore: string; tariffa: string; numero_educatori?: number; categoria_ore: "educative" | "specialistiche" | null }
+  | { ore: string; tariffa: string; numero_educatori?: number; tipo_ore?: "frontali" | "back_office" | null; categoria_ore: "educative" | "specialistiche" | null }
   | { importo: string; criterio: string }
 );
 export type DatiQuadro = {
@@ -38,6 +38,9 @@ export type DatiQuadro = {
   nota_costi_diretti: string;
 };
 export type Risultato = {
+  ore_frontali?: string;
+  ore_back_office?: string;
+  ore_non_classificate?: string;
   righe?: { importo: string }[];
   totale_costi_diretti: string;
   percentuale_gestione: string;
