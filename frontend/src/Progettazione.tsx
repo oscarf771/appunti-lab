@@ -96,6 +96,32 @@ type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: Da
 
 function EditorProgetto({ formato }: { formato: Formato }) {
   const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
+  const [revisione, impostaRevisione] = useState(0);
+  const [erroreReset, impostaErroreReset] = useState("");
+
+  function ricomincia() {
+    if (!window.confirm("Vuoi ricominciare da zero? Perderai tutti i dati della bozza di questo modulo, compresi idea, allegati selezionati, attività e budget. L’operazione è irreversibile.")) return;
+    try {
+      window.sessionStorage.removeItem(chiaveBozza);
+    } catch {
+      impostaErroreReset("Non è stato possibile cancellare la bozza salvata. Riprova.");
+      return;
+    }
+    impostaErroreReset("");
+    impostaRevisione((corrente) => corrente + 1);
+  }
+
+  return <>
+    {erroreReset && <p className="errore" role="alert">{erroreReset}</p>}
+    <CompilazioneProgetto key={revisione} formato={formato} chiaveBozza={chiaveBozza} ricomincia={ricomincia} />
+  </>;
+}
+
+function CompilazioneProgetto({ formato, chiaveBozza, ricomincia }: {
+  formato: Formato;
+  chiaveBozza: string;
+  ricomincia: () => void;
+}) {
   const [iniziale] = useState(() => leggiBozza<Bozza>(chiaveBozza));
   const prossimoId = useRef(Math.max(-1, ...Object.values(iniziale?.azioni ?? {}).flat().map((riga) => riga.chiave)) + 1);
   const modulo = useRef<HTMLFormElement>(null);
@@ -157,6 +183,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
       <div hidden={Boolean(anteprima)}>
         <div className="pannello progetto-intestazione">
           <h3>{formato.nome}</h3>
+          <button type="button" disabled={attesa || apriTestiFissi} onClick={ricomincia}>Ricomincia da zero</button>
           {elementiFissi.length > 0 && <nav className="progetto-pulsanti" aria-label="Schede del format">
             <button type="button" aria-pressed={!apriTestiFissi} onClick={() => impostaApriTestiFissi(false)}>Compilazione</button>
             <button type="button" disabled={attesa} aria-pressed={apriTestiFissi}
