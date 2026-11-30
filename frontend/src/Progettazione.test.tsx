@@ -5,6 +5,7 @@ import { Progettazione } from "./Progettazione";
 afterEach(() => {
   vi.restoreAllMocks();
   window.sessionStorage.clear();
+  window.localStorage.clear();
 });
 
 it("compila un format e invia al backend voci e azioni del progetto", async () => {
@@ -64,7 +65,7 @@ it("compila un format e invia al backend voci e azioni del progetto", async () =
   });
 
   primaApertura.unmount();
-  render(<Progettazione />);
+  const secondaApertura = render(<Progettazione />);
   expect(await screen.findByLabelText("Format di progettazione")).toHaveValue(scheda.id);
   expect(await screen.findByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("Doposcuola");
   expect(screen.getByRole("textbox", { name: /^Titolo azione/ })).toHaveValue("Laboratorio");
@@ -81,4 +82,18 @@ it("compila un format e invia al backend voci e azioni del progetto", async () =
   expect(screen.queryByLabelText("Importo (€)")).not.toBeInTheDocument();
   expect(JSON.parse(window.sessionStorage.getItem("appunti-lab:bozza:progetto_comunita:1") ?? "{}"))
     .toMatchObject({ valori: {}, azioni: {} });
+
+  fireEvent.change(screen.getByRole("textbox", { name: /^Titolo ·/ }), { target: { value: "Progetto da riprendere" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salva in archivio" }));
+  expect(screen.getByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("");
+  secondaApertura.unmount();
+  window.sessionStorage.clear();
+  render(<Progettazione formatIniziale={scheda.id} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Archivio bozze" }));
+  fireEvent.click(screen.getByRole("button", { name: "Riprendi Progetto da riprendere" }));
+  expect(screen.getByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("Progetto da riprendere");
+  fireEvent.change(screen.getByRole("textbox", { name: /^Titolo ·/ }), { target: { value: "Progetto aggiornato" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salva in archivio" }));
+  expect(screen.getByRole("button", { name: "Riprendi Progetto aggiornato" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Riprendi Progetto da riprendere" })).not.toBeInTheDocument();
 });
