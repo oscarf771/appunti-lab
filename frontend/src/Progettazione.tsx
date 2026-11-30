@@ -92,35 +92,108 @@ function CampoProgetto({ campo, valore, modifica }: {
 
 type RigaAzione = { chiave: number; valori: Valori };
 type Anteprima = { dati: Compilazione; documento: DocumentoRenderizzato };
-type Bozza = { valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento; materiale?: Materiale; budgetComunitaAggiornato?: boolean; ultimaProposta?: PropostaComunita };
+type Bozza = { archivioId?: string; valori: Valori; azioni: Record<string, RigaAzione[]>; quadro?: DatiQuadro; accompagnamento?: DatiAccompagnamento; materiale?: Materiale; budgetComunitaAggiornato?: boolean; ultimaProposta?: PropostaComunita };
+
+type BozzaArchiviata = { id: string; titolo: string; aggiornata: string; dati: Bozza };
 
 function EditorProgetto({ formato }: { formato: Formato }) {
   const chiaveBozza = `appunti-lab:bozza:${formato.id}:${formato.versione}`;
+  const chiaveArchivio = `appunti-lab:archivio-bozze:${formato.id}:${formato.versione}`;
   const [revisione, impostaRevisione] = useState(0);
-  const [erroreReset, impostaErroreReset] = useState("");
+  const [erroreArchivio, impostaErroreArchivio] = useState("");
+  const [esitoArchivio, impostaEsitoArchivio] = useState("");
+  const [archivio, impostaArchivio] = useState<BozzaArchiviata[]>();
+
+  function leggiArchivio(): BozzaArchiviata[] {
+    return JSON.parse(window.localStorage.getItem(chiaveArchivio) ?? "[]") as BozzaArchiviata[];
+  }
+
+  function sostituisciBozza(dati?: Bozza) {
+    if (dati) {
+      if (!salvaBozza(chiaveBozza, dati)) throw new Error("Salvataggio temporaneo non disponibile.");
+    } else {
+      window.sessionStorage.removeItem(chiaveBozza);
+    }
+    impostaRevisione((corrente) => corrente + 1);
+  }
 
   function ricomincia() {
     if (!window.confirm("Vuoi ricominciare da zero? Perderai tutti i dati della bozza di questo modulo, compresi idea, allegati selezionati, attività e budget. L’operazione è irreversibile.")) return;
     try {
-      window.sessionStorage.removeItem(chiaveBozza);
+      sostituisciBozza();
+      impostaErroreArchivio("");
+      impostaEsitoArchivio("");
     } catch {
-      impostaErroreReset("Non è stato possibile cancellare la bozza salvata. Riprova.");
-      return;
+      impostaErroreArchivio("Non è stato possibile cancellare la bozza corrente. Riprova.");
     }
-    impostaErroreReset("");
-    impostaRevisione((corrente) => corrente + 1);
   }
 
-  return <>
-    {erroreReset && <p className="errore" role="alert">{erroreReset}</p>}
-    <CompilazioneProgetto key={revisione} formato={formato} chiaveBozza={chiaveBozza} ricomincia={ricomincia} />
-  </>;
+  function salvaInArchivio(dati: Bozza) {
+    try {
+      const precedenti = leggiArchivio();
+      const id = dati.archivioId ?? crypto.randomUUID?.() ??
+        Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join("");
+      const ora = new Date();
+      const titolo = dati.valori.titolo?.trim() || dati.materiale?.testo.trim().split("\n")[0].slice(0, 100)
+        || `Bozza del ${ora.toLocaleDateString("it-IT")} alle ${ora.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`;
+      const nuova = { id, titolo, aggiornata: ora.toISOString(), dati: { ...dati, archivioId: id } };
+      const aggiornato = [nuova, ...precedenti.filter((bozza) => bozza.id !== id)];
+      window.localStorage.setItem(chiaveArchivio, JSON.stringify(aggiornato));
+      impostaArchivio(aggiornato);
+      impostaErroreArchivio("");
+      impostaEsitoArchivio(`«${titolo}» salvata nell’archivio.`);
+      try {
+        sostituisciBozza();
+      } catch {
+        impostaErroreArchivio("La bozza è in archivio. Il modulo corrente è rimasto aperto.");
+      }
+    } catch {
+      impostaErroreArchivio("Non è stato possibile salvare in archivio. La compilazione corrente è ancora disponibile.");
+    }
+  }
+
+  function apriArchivio() {
+    impostaErroreArchivio("");
+    if (archivio) {
+      impostaArchivio(undefined);
+      return;
+    }
+    try {
+      impostaArchivio(leggiArchivio());
+    } catch {
+      impostaErroreArchivio("Non è stato possibile leggere l’archivio delle bozze.");
+    }
+  }
+
+  function riprendi(bozza: BozzaArchiviata, modifiche: boolean) {
+    if (modifiche && !window.confirm("Aprendo questa bozza perderai la compilazione corrente. Vuoi continuare?")) return;
+    try {
+      sostituisciBozza(bozza.dati);
+      impostaArchivio(undefined);
+      impostaErroreArchivio("");
+      impostaEsitoArchivio(`«${bozza.titolo}» aperta per la modifica.`);
+    } catch {
+      impostaErroreArchivio("Non è stato possibile aprire la bozza. La compilazione corrente è ancora disponibile.");
+    }
+  }
+
+  return <CompilazioneProgetto key={revisione} formato={formato} chiaveBozza={chiaveBozza} ricomincia={ricomincia}
+    salvaInArchivio={salvaInArchivio} apriArchivio={apriArchivio} riprendi={riprendi}
+    archivio={archivio} erroreArchivio={erroreArchivio} esitoArchivio={esitoArchivio} />;
 }
 
-function CompilazioneProgetto({ formato, chiaveBozza, ricomincia }: {
+function CompilazioneProgetto({
+  formato, chiaveBozza, ricomincia, salvaInArchivio, apriArchivio, riprendi, archivio, erroreArchivio, esitoArchivio,
+}: {
   formato: Formato;
   chiaveBozza: string;
   ricomincia: () => void;
+  salvaInArchivio: (dati: Bozza) => void;
+  apriArchivio: () => void;
+  riprendi: (bozza: BozzaArchiviata, modifiche: boolean) => void;
+  archivio?: BozzaArchiviata[];
+  erroreArchivio: string;
+  esitoArchivio: string;
 }) {
   const [iniziale] = useState(() => leggiBozza<Bozza>(chiaveBozza));
   const prossimoId = useRef(Math.max(-1, ...Object.values(iniziale?.azioni ?? {}).flat().map((riga) => riga.chiave)) + 1);
@@ -145,9 +218,29 @@ function CompilazioneProgetto({ formato, chiaveBozza, ricomincia }: {
   const [testiFissi, impostaTestiFissi] = useState(() => leggiTestiFissi(chiaveTesti));
   const [apriTestiFissi, impostaApriTestiFissi] = useState(false);
 
+  const bozzaCorrente: Bozza = {
+    archivioId: iniziale?.archivioId, valori, azioni, quadro,
+    accompagnamento: individuale ? accompagnamento : undefined,
+    materiale: comunita ? materiale : undefined,
+    budgetComunitaAggiornato: comunita || undefined, ultimaProposta,
+  };
+  const serializzata = JSON.stringify(bozzaCorrente);
+  const vuota = JSON.stringify({
+    valori: {}, azioni: {}, quadro: comunita ? aggiornaBudgetComunita() : undefined,
+    accompagnamento: individuale ? datiVuoti : undefined,
+    materiale: comunita ? materialeVuoto : undefined,
+    budgetComunitaAggiornato: comunita || undefined,
+  });
+  const puoSalvare = serializzata !== vuota;
+
   useEffect(() => {
-    impostaBozzaSalvata(salvaBozza(chiaveBozza, { valori, azioni, quadro, accompagnamento: individuale ? accompagnamento : undefined, materiale: comunita ? materiale : undefined, budgetComunitaAggiornato: comunita || undefined, ultimaProposta }));
-  }, [chiaveBozza, valori, azioni, quadro, individuale, accompagnamento, comunita, materiale, ultimaProposta]);
+    try {
+      window.sessionStorage.setItem(chiaveBozza, serializzata);
+      impostaBozzaSalvata(true);
+    } catch {
+      impostaBozzaSalvata(false);
+    }
+  }, [chiaveBozza, serializzata]);
 
   function invalidaEsito() {
     impostaAvvisi(undefined);
@@ -183,7 +276,26 @@ function CompilazioneProgetto({ formato, chiaveBozza, ricomincia }: {
       <div hidden={Boolean(anteprima)}>
         <div className="pannello progetto-intestazione">
           <h3>{formato.nome}</h3>
-          <button type="button" disabled={attesa || apriTestiFissi} onClick={ricomincia}>Ricomincia da zero</button>
+          <div className="progetto-pulsanti">
+            <button type="button" disabled={attesa || apriTestiFissi || !puoSalvare}
+              onClick={() => salvaInArchivio(bozzaCorrente)}>Salva in archivio</button>
+            <button type="button" aria-expanded={Boolean(archivio)} onClick={apriArchivio}>Archivio bozze</button>
+            <button type="button" disabled={attesa || apriTestiFissi} onClick={ricomincia}>Ricomincia da zero</button>
+          </div>
+          {erroreArchivio && <p className="errore" role="alert">{erroreArchivio}</p>}
+          {esitoArchivio && <p role="status">{esitoArchivio}</p>}
+          {archivio && <section aria-label="Archivio bozze del format">
+            <h4>Bozze salvate</h4>
+            <p className="dettagli">Archivio di questo format, disponibile in questo browser.</p>
+            {archivio.length === 0 ? <p>Nessuna bozza salvata.</p> : <ul>
+              {archivio.map((bozza) => <li key={bozza.id}>
+                <strong>{bozza.titolo}</strong>{" · "}
+                <time dateTime={bozza.aggiornata}>{new Date(bozza.aggiornata).toLocaleString("it-IT")}</time>{" "}
+                <button type="button" disabled={attesa || apriTestiFissi} aria-label={`Riprendi ${bozza.titolo}`}
+                  onClick={() => riprendi(bozza, puoSalvare && (!iniziale?.archivioId || serializzata !== JSON.stringify(iniziale)))}>Riprendi</button>
+              </li>)}
+            </ul>}
+          </section>}
           {elementiFissi.length > 0 && <nav className="progetto-pulsanti" aria-label="Schede del format">
             <button type="button" aria-pressed={!apriTestiFissi} onClick={() => impostaApriTestiFissi(false)}>Compilazione</button>
             <button type="button" disabled={attesa} aria-pressed={apriTestiFissi}
