@@ -178,6 +178,7 @@ class Voce(_Base):
     tariffa: Decimal | None = Field(default=None, ge=0)
     importo: Decimal | None = Field(default=None, ge=0)
     criterio: str | None = None
+    tipo_ore: Literal["frontali", "back_office"] | None = None
     categoria_ore: Literal["educative", "specialistiche"] | None = None
 
     @model_validator(mode="after")
@@ -191,6 +192,8 @@ class Voce(_Base):
             raise ValueError("indica ore e tariffa oppure un importo")
         if self.numero_educatori is not None and self.ore is None:
             raise ValueError("il numero di educatori vale solo per le voci a ore")
+        if self.tipo_ore and self.ore is None:
+            raise ValueError("tipo_ore vale solo per le voci a ore")
         if self.categoria_ore and self.ore is None:
             raise ValueError("categoria_ore vale solo per le voci a ore")
         return self
