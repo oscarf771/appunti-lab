@@ -105,6 +105,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
   const [quadro, impostaQuadro] = useState<DatiQuadro | undefined>(() =>
     comunita && !iniziale?.budgetComunitaAggiornato ? aggiornaBudgetComunita(iniziale?.quadro) : iniziale?.quadro);
   const [materiale, impostaMateriale] = useState(iniziale?.materiale ?? materialeVuoto);
+  const [revisioneBudget, impostaRevisioneBudget] = useState(0);
   const [ultimaProposta, impostaUltimaProposta] = useState(iniziale?.ultimaProposta);
   const individuale = formato.id === ACCOMPAGNAMENTO;
   const [accompagnamento, impostaAccompagnamento] = useState(iniziale?.accompagnamento ?? datiVuoti);
@@ -171,7 +172,22 @@ function EditorProgetto({ formato }: { formato: Formato }) {
         <div hidden={apriTestiFissi}>
           <form ref={modulo} onSubmit={(evento) => { evento.preventDefault(); void invia(false); }}>
             <fieldset disabled={attesa} className="progetto-campi" onChange={invalidaEsito}>
-              {comunita && <FontiProgetto materiale={materiale} modifica={impostaMateriale} applica={(proposta) => {
+              {comunita && <FontiProgetto materiale={materiale} modifica={impostaMateriale} proposta={ultimaProposta}
+                scegliTitolo={(titolo) => {
+                  impostaValori((correnti) => ({ ...correnti, titolo }));
+                  invalidaEsito();
+                }} aggiungiOre={(riga) => {
+                  if (!quadro || riga.occorrenze === null || quadro.voci.some((voce) =>
+                    voce.gruppo === "personale" && voce.azione.toLowerCase() === riga.voce.toLowerCase())) return false;
+                  impostaQuadro({ ...quadro, voci: [...quadro.voci, {
+                    gruppo: "personale", azione: riga.voce, risorsa: riga.voce,
+                    numero_educatori: riga.educatori, tipo_ore: riga.tipo, categoria_ore: "educative",
+                    ore: String(Math.round(riga.ore_per_occorrenza * riga.occorrenze * 1000) / 1000), tariffa: "",
+                  }] });
+                  impostaRevisioneBudget((corrente) => corrente + 1);
+                  invalidaEsito();
+                  return true;
+                }} applica={(proposta) => {
                 impostaValori((correnti) => ({ ...proposta.valori, ...Object.fromEntries(
                   Object.entries(correnti).filter(([id, valore]) => valore.trim() && valore !== ultimaProposta?.valori[id]),
                 ) }));
@@ -225,7 +241,7 @@ function EditorProgetto({ formato }: { formato: Formato }) {
                   case "firme":
                     return null;
                   case "quadro_economico":
-                    return <QuadroEconomico key={elemento.id} formatoId={formato.id} quadro={elemento} strutturato={comunita} iniziale={quadro} modifica={(dati) => {
+                    return <QuadroEconomico key={`${elemento.id}:${revisioneBudget}`} formatoId={formato.id} quadro={elemento} strutturato={comunita} iniziale={quadro} modifica={(dati) => {
                       impostaQuadro(dati);
                       invalidaEsito();
                     }} />;

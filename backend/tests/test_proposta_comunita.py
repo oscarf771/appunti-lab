@@ -13,7 +13,7 @@ def test_rimuove_orari_inventati_e_recupera_riferimenti_dalla_fonte():
         ], riferimenti_normativi=[], riferimenti_educativi=[],
     )
     bozza = _prepara_bozza(proposta, materiale)
-    assert bozza["valori"]["premessa"] == idea
+    assert "orario da confermare" in bozza["valori"]["premessa"]
     assert guida in bozza["valori"]["riferimenti_educativi"]
     assert "[Fonte: guida.txt]" in bozza["valori"]["riferimenti_educativi"]
     assert not bozza["valori"]["riferimenti_normativi"]
@@ -31,3 +31,30 @@ def test_recupera_bisogno_esplicito_e_non_conferma_durate_proposte():
     risultato = _prepara_bozza(proposta, materiale)
     assert risultato["valori"]["bisogni"] == "Faticano a organizzare i compiti."
     assert "da confermare" in risultato["azioni"][0]["proposta"]
+
+
+def test_spazio_del_venerdi_conserva_orari_e_personale_dichiarati():
+    materiale = MaterialeProgetto(
+        testo="Ragazzi delle medie. Il venerdì dalle 19 alle 21. Presenza di due educatori.",
+        fonti=[],
+    )
+    proposta = RispostaModello(
+        titolo="Spazio del venerdì", titoli_alternativi=["Venerdì insieme"],
+        contesto="Uno spazio aperto dalle 19:00 alle 21:00.", finalita="Socializzare.",
+        obiettivi=["Collaborare durante il gioco"],
+        attivita=[{"titolo": "Giochi", "proposta": "Scegliere un gioco cooperativo a rotazione."}],
+        domande=["Quanti venerdì prevedi?"],
+        piano_ore=[{"voce": "Presenza", "tipo": "frontali", "educatori": 1,
+                    "ore_per_occorrenza": 3, "criterio": "Presenza settimanale"},
+                   {"voce": "Verifica", "tipo": "back_office", "educatori": 2,
+                    "ore_per_occorrenza": 1.5, "criterio": "Ipotesi mensile"}],
+        riferimenti_normativi=[], riferimenti_educativi=[],
+    )
+    bozza = _prepara_bozza(proposta, materiale)
+    assert "19:00 alle 21:00" in bozza["valori"]["premessa"]
+    assert bozza["titoli_alternativi"] == ["Venerdì insieme"]
+    assert bozza["domande"] == ["Quanti venerdì prevedi?"]
+    presenza, verifica = bozza["piano_ore"]
+    assert presenza["educatori"] * presenza["ore_per_occorrenza"] == 4
+    assert presenza["occorrenze"] is None
+    assert verifica["tipo"] == "back_office"

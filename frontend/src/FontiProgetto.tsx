@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { elencaCartella, leggiFile, type Elenco } from "./api";
-import { generaPropostaComunita, type PropostaComunita } from "./apiFormati";
+import { generaPropostaComunita, type PropostaComunita, type RigaOreProposta } from "./apiFormati";
 
 type Fonte = { id: string; nome: string; testo: string };
-export type Materiale = { testo: string; fonti: Fonte[] };
+export type Materiale = { testo: string; fonti: Fonte[]; chiarimenti?: Record<string, string> };
 export const materialeVuoto: Materiale = { testo: "", fonti: [] };
 
 const limite = 12;
 const lunghezza = 40_000;
 
-export function FontiProgetto({ materiale, modifica, applica }: {
+export function FontiProgetto({ materiale, modifica, applica, proposta, scegliTitolo, aggiungiOre }: {
   materiale: Materiale;
   modifica: (materiale: Materiale) => void;
   applica: (proposta: PropostaComunita) => void;
+  proposta?: PropostaComunita;
+  scegliTitolo: (titolo: string) => void;
+  aggiungiOre: (riga: RigaOreProposta) => boolean;
 }) {
   const [archivio, impostaArchivio] = useState<Elenco>();
   const [aperto, impostaAperto] = useState(false);
@@ -55,10 +58,13 @@ export function FontiProgetto({ materiale, modifica, applica }: {
     impostaErroreProposta("");
     impostaMessaggio("");
     try {
-      const proposta = await generaPropostaComunita({
+      const nuova = await generaPropostaComunita({
         testo: materiale.testo, fonti: materiale.fonti.map(({ nome, testo }) => ({ nome, testo })),
+        chiarimenti: Object.entries(materiale.chiarimenti ?? {})
+          .filter(([, risposta]) => risposta.trim()).slice(-16)
+          .map(([domanda, risposta]) => `Domanda: ${domanda}\nRisposta: ${risposta.trim()}`),
       });
-      applica(proposta);
+      applica(nuova);
       impostaMessaggio("Bozza pronta. Rivedi i campi sotto. Le modifiche che hai già fatto sono state conservate.");
     } catch (errore) {
       impostaErroreProposta(errore instanceof Error ? errore.message : "Elaborazione non riuscita.");
@@ -114,10 +120,47 @@ export function FontiProgetto({ materiale, modifica, applica }: {
     <div><button className="progetto-primario" type="button"
       disabled={attesa || generando || (!materiale.testo.trim() && !materiale.fonti.length)}
       onClick={() => void genera()}>
-      {generando ? "Elaborazione in corso…" : "Proponi prima compilazione"}
+      {generando ? "Elaborazione in corso…" : proposta ? "Aggiorna la bozza" : "Proponi prima compilazione"}
     </button></div>
     {generando && <p role="status">Il modello sta elaborando la bozza. Il sistema può effettuare fino a tre chiamate per completare la bozza.</p>}
     {erroreProposta && <p className="errore" role="alert">{erroreProposta}</p>}
     {messaggio && <p role="status">{messaggio}</p>}
+    {!!proposta?.titoli_alternativi?.length && <div>
+      <h4>Titoli alternativi</h4>
+      <div className="progetto-pulsanti">{proposta.titoli_alternativi.map((titolo) =>
+        <button key={titolo} type="button" disabled={generando} onClick={() => scegliTitolo(titolo)}
+          aria-label={`Usa il titolo ${titolo}`}>{titolo}</button>)}</div>
+    </div>}
+    {!!proposta?.domande?.length && <fieldset disabled={generando}>
+      <legend>Domande per completare il progetto</legend>
+      {proposta.domande.map((domanda) => <label key={domanda}>{domanda}
+        <textarea rows={2} maxLength={600} value={materiale.chiarimenti?.[domanda] ?? ""}
+          onChange={(e) => modifica({ ...materiale, chiarimenti: { ...materiale.chiarimenti, [domanda]: e.target.value } })} />
+      </label>)}
+      <button type="button" onClick={() => void genera()}>Aggiorna con le risposte</button>
+    </fieldset>}
+    {!!proposta?.piano_ore?.length && <div>
+      <h4>Proposta di ore per il personale</h4>
+      {(["frontali", "back_office"] as const).map((tipo) => {
+        const righe = proposta.piano_ore?.filter((riga) => riga.tipo === tipo) ?? [];
+        return righe.length > 0 && <div key={tipo}>
+          <strong>{tipo === "frontali" ? "Ore frontali" : "Ore di back office"}</strong>
+          <ul>{righe.map((riga, indice) => {
+            const unitarie = riga.educatori * riga.ore_per_occorrenza;
+            const numero = (ore: number) => ore.toLocaleString("it-IT", { maximumFractionDigits: 3 });
+            return <li key={indice}>
+              <strong>{riga.voce}</strong> · {riga.educatori} educatori × {numero(riga.ore_per_occorrenza)} ore
+              {riga.occorrenze === null ? ` = ${numero(unitarie)} ore-persona per volta`
+                : ` × ${riga.occorrenze} = ${numero(unitarie * riga.occorrenze)} ore-persona`}
+              <div>{riga.criterio}</div>
+              {riga.occorrenze !== null && <button type="button" disabled={generando}
+                onClick={() => impostaMessaggio(aggiungiOre(riga)
+                  ? "Voce inserita nel budget. Puoi completarla con la tariffa oraria."
+                  : "Una voce con questo nome è già nel budget.")}>Aggiungi al budget</button>}
+            </li>;
+          })}</ul>
+        </div>;
+      })}
+    </div>}
   </section>;
 }

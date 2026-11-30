@@ -8,9 +8,13 @@
   "elementi": [
     {"tipo": "campo", "id": "titolo", "etichetta": "Titolo del progetto", "natura": "contenuto", "resa": "titolo"},
     {"tipo": "campo", "id": "premessa", "etichetta": "Contesto", "natura": "contenuto", "resa": "paragrafo"},
+    {"tipo": "campo", "id": "destinatari", "etichetta": "Destinatari", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "campo", "id": "bisogni", "etichetta": "Bisogni", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "campo", "id": "finalita", "etichetta": "Finalità", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "campo", "id": "obiettivi", "etichetta": "Obiettivi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "organizzazione", "etichetta": "Organizzazione", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "metodologia", "etichetta": "Metodologia educativa", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "ruolo_educatori", "etichetta": "Ruolo degli educatori", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "campo", "id": "riferimenti_normativi", "etichetta": "Riferimenti normativi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "campo", "id": "riferimenti_educativi", "etichetta": "Riferimenti educativi", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "azioni", "id": "azioni", "etichetta": "Attività e azioni", "campo_titolo": "titolo", "campi": [
@@ -19,6 +23,8 @@
        "suggerimento": "Cosa si propone, ore e costi ipotizzati. Distinguere sempre le stime dai dati certi."},
       {"tipo": "campo", "id": "beneficiari", "etichetta": "Beneficeranno direttamente di questa azione:", "natura": "contenuto", "resa": "in_linea"}
     ]},
+    {"tipo": "campo", "id": "monitoraggio", "etichetta": "Monitoraggio e verifica", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
+    {"tipo": "campo", "id": "voci_costo", "etichetta": "Criteri di costo", "natura": "contenuto", "resa": "paragrafo", "obbligatorio": false, "righe_vuote": 0},
     {"tipo": "quadro_economico", "id": "quadro_economico", "etichetta": "Quadro economico di dettaglio",
      "percentuale_gestione": "5", "percentuale_iva": "5",
      "descrizione_gestione": "Ipotesi {percentuale}% sui costi diretti",

@@ -111,10 +111,25 @@ export async function creaAnteprima(dati: Compilazione): Promise<DocumentoRender
   return (await richiesta(`${percorso(dati.formato_id)}/anteprima`, dati)).json();
 }
 
-export type PropostaComunita = { valori: Valori; azioni: Valori[] };
+export type RigaOreProposta = {
+  voce: string;
+  tipo: "frontali" | "back_office";
+  educatori: number;
+  ore_per_occorrenza: number;
+  occorrenze: number | null;
+  criterio: string;
+};
+
+export type PropostaComunita = {
+  valori: Valori;
+  azioni: Valori[];
+  titoli_alternativi?: string[];
+  domande?: string[];
+  piano_ore?: RigaOreProposta[];
+};
 
 export async function generaPropostaComunita(dati: {
-  testo: string; fonti: { nome: string; testo: string }[];
+  testo: string; fonti: { nome: string; testo: string }[]; chiarimenti?: string[];
 }): Promise<PropostaComunita> {
   return (await richiesta(`${percorso("progetto_comunita")}/proposta`, dati)).json();
 }
