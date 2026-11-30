@@ -249,6 +249,36 @@ def _valida_riga_ore(riga) -> bool:
     return True
 
 
+_ATTIVITA_RICONOSCIBILI = {
+    "giochi da tavolo": r"giochi (?:in scatola|da tavolo|di società)",
+    "giochi di gruppo": r"giochi (?:di gruppo|a squadre|cooperativi)",
+    "cinema": r"\b(?:film|cinema|cortometragg\w*|proiezion\w*)\b",
+    "cene": r"\b(?:cen[ae]|pasti condivisi)\b",
+}
+_TITOLO_GENERICO = re.compile(r"(?:attivit[àa]|azione|proposta|incontro)(?:\s+(?:n\.?\s*)?\d+)?", re.I)
+
+
+def _revisioni(proposta: RispostaModello, materiale: MaterialeProgetto) -> dict[str, list[str]]:
+    revisioni: dict[str, list[str]] = {}
+    mandato = "\n".join([materiale.testo, *materiale.chiarimenti])
+    attivita = "\n".join(f"{riga.titolo} {riga.proposta}" for riga in proposta.attivita)
+    mancanti = [nome for nome, espressione in _ATTIVITA_RICONOSCIBILI.items()
+                if re.search(espressione, mandato, re.I) and not re.search(espressione, attivita, re.I)]
+    if mancanti:
+        revisioni["attivita"] = ["Integra tutte queste richieste: " + ", ".join(mancanti)]
+    if any(_TITOLO_GENERICO.fullmatch(riga.titolo.strip()) or len(riga.proposta.split()) < 12
+           for riga in proposta.attivita):
+        revisioni.setdefault("attivita", []).append(
+            "Usa titoli specifici e spiega cosa fanno i partecipanti e come intervengono gli educatori."
+        )
+    alternativi = {t.casefold() for t in proposta.titoli_alternativi if t.casefold() != proposta.titolo.casefold()}
+    if len(alternativi) < 2:
+        revisioni["titoli_alternativi"] = ["Proponi due o tre titoli distinti, brevi e specifici."]
+    if not proposta.monitoraggio.strip():
+        revisioni["monitoraggio"] = ["Per ogni obiettivo indica un elemento osservabile, uno strumento e quando usarlo."]
+    return revisioni
+
+
 def proponi_comunita(materiale: MaterialeProgetto) -> dict:
     token = os.getenv("INFOMANIAK_API_TOKEN", "").strip()
     prodotto = os.getenv("INFOMANIAK_PRODUCT_ID", "").strip()
@@ -275,6 +305,8 @@ def proponi_comunita(materiale: MaterialeProgetto) -> dict:
     messaggio = json.dumps(materiale_json, ensure_ascii=False)
     apri = build_opener(ProxyHandler({}), _NonSeguireRedirect())
 
+    migliore = None
+    da_rivedere: dict[str, list[str]] = {}
     for tentativo in range(3):
         dati = {"model": modello, "max_tokens": 4800, "messages": [
             {"role": "system", "content": sistema}, {"role": "user", "content": messaggio},
@@ -286,8 +318,12 @@ def proponi_comunita(materiale: MaterialeProgetto) -> dict:
             with apri.open(richiesta, timeout=90) as risposta:
                 esito = json.load(risposta)
         except HTTPError as errore:
+            if migliore is not None:
+                break
             raise PropostaNonDisponibile(f"Infomaniak ha risposto con HTTP {errore.code}.") from errore
-        except (URLError, TimeoutError) as errore:
+        except (URLError, TimeoutError, ValueError) as errore:
+            if migliore is not None:
+                break
             raise PropostaNonDisponibile("Connessione a Infomaniak non riuscita o scaduta.") from errore
         contenuto = ""
         try:
@@ -308,9 +344,29 @@ def proponi_comunita(materiale: MaterialeProgetto) -> dict:
                         except ValidationError:
                             continue
                     risposta_json[campo] = validi[:5]
+            if migliore is not None and isinstance(risposta_json, dict):
+                precedente = migliore.model_dump()
+                risposta_json = {**precedente, **{k: risposta_json[k] for k in da_rivedere if k in risposta_json}}
             proposta = RispostaModello.model_validate(risposta_json)
-            break
+            revisioni = _revisioni(proposta, materiale)
+            if migliore is not None:
+                # Conserva solo le correzioni che superano il controllo.
+                migliore = migliore.model_copy(update={
+                    k: getattr(proposta, k) for k in da_rivedere if k not in revisioni
+                })
+                break
+            migliore = proposta
+            if not revisioni or tentativo == 2:
+                break
+            da_rivedere = revisioni
+            messaggio = json.dumps({
+                "materiale": materiale_json, "bozza": proposta.model_dump(),
+                "correzioni_mirate": revisioni,
+                "consegna": "Correggi solo i campi elencati in correzioni_mirate. Restituisci un oggetto JSON con quei campi.",
+            }, ensure_ascii=False)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as errore:
+            if migliore is not None:
+                break
             if tentativo == 2:
                 dettaglio = (
                     "Campi da correggere: " + ", ".join(".".join(map(str, e["loc"])) for e in errore.errors()[:6])
@@ -324,7 +380,7 @@ def proponi_comunita(materiale: MaterialeProgetto) -> dict:
             messaggio = json.dumps({"materiale": materiale_json, "correzione": correzione,
                                     "bozza_precedente": contenuto[:9000]}, ensure_ascii=False)
 
-    return _prepara_bozza(proposta, materiale)
+    return _prepara_bozza(migliore, materiale)
 
 
 _BISOGNO = re.compile(r"\b(?:bisogn\w*|necessit\w*|difficolt\w*|fatic\w*|mancanz\w*|criticità)\b", re.I)
@@ -405,10 +461,7 @@ def _prepara_bozza(proposta: RispostaModello, materiale: MaterialeProgetto) -> d
     piano = _piano_ore(proposta, testo)
     domande = proposta.domande
     if any(riga.tipo == "frontali" and riga.occorrenze is None for riga in piano):
-        if not any(re.search(r"\b(?:quanti|quante|durata|periodo|calendario)\b", domanda, re.I)
-                   and re.search(r"\b(?:progetto|incontri|settimane|mesi|venerdì|calendario)\b", domanda, re.I)
-                   for domanda in domande):
-            domande = ["Quanti incontri prevedi complessivamente?", *domande][:4]
+        domande = ["Quanti incontri prevedi complessivamente?"]
     return {
         "valori": valori,
         "titoli_alternativi": [titolo for titolo in proposta.titoli_alternativi if titolo != proposta.titolo],
