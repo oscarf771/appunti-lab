@@ -356,13 +356,14 @@ def _piano_ore(proposta: RispostaModello, testo: str) -> list[RigaOreProposta]:
     fasce = {m.groups() for m in _FASCIA.finditer(testo)}
     persone = {int(n) if n.isdigit() else _NUMERI[n] for n in _EDUCATORI.findall(testo.casefold())}
     frontali = [riga for riga in righe if riga.tipo == "frontali"]
-    if len(fasce) != 1 or len(persone) != 1 or len(frontali) > 1:
+    if len(fasce) != 1 or len(persone) != 1:
         return righe
     inizio, minuti_inizio, fine, minuti_fine = fasce.pop()
     durata = (int(fine) - int(inizio)) * 60 + int(minuti_fine or "0") - int(minuti_inizio or "0")
     if not (0 < durata < 1440 and int(inizio) < 24 and int(fine) < 24):
         return righe
-    occorrenze = frontali[0].occorrenze if frontali else None
+    conteggi = {riga.occorrenze for riga in frontali}
+    occorrenze = conteggi.pop() if len(conteggi) == 1 else None
     presenza = RigaOreProposta(voce="Presenza agli incontri", tipo="frontali",
         educatori=persone.pop(), ore_per_occorrenza=round(durata / 60, 6), occorrenze=occorrenze,
         criterio="Numero di educatori e durata di ogni incontro ricavati dall’idea o dai chiarimenti.")
