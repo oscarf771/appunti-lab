@@ -53,8 +53,42 @@ def test_spazio_del_venerdi_conserva_orari_e_personale_dichiarati():
     bozza = _prepara_bozza(proposta, materiale)
     assert "19:00 alle 21:00" in bozza["valori"]["premessa"]
     assert bozza["titoli_alternativi"] == ["Venerdì insieme"]
-    assert bozza["domande"] == ["Quanti venerdì prevedi?"]
+    assert bozza["domande"] == ["Quanti incontri prevedi complessivamente?"]
     presenza, verifica = bozza["piano_ore"]
     assert presenza["educatori"] * presenza["ore_per_occorrenza"] == 4
     assert presenza["occorrenze"] is None
     assert verifica["tipo"] == "back_office"
+
+
+def test_rivede_solo_le_attivita_incomplete(monkeypatch):
+    import json
+    from io import StringIO
+    from app.formati import proposta_comunita as modulo
+
+    risposte = iter([
+        {"titolo": "Venerdì insieme", "finalita": "Favorire la socializzazione.",
+         "obiettivi": ["Collaborare con i pari"], "titoli_alternativi": ["Venerdì aperto", "Ci vediamo venerdì"],
+         "monitoraggio": "Registro delle presenze a ogni incontro.",
+         "attivita": [{"titolo": "Attività 1", "proposta": "Film."}]},
+        {"titolo": "Titolo da ignorare", "attivita": [
+            {"titolo": "Cinema e cene condivise",
+             "proposta": "I ragazzi scelgono il film e preparano la cena con il sostegno degli educatori."}]},
+    ])
+    richieste = []
+
+    class Servizio:
+        def open(self, richiesta, timeout):
+            richieste.append(json.loads(richiesta.data))
+            return StringIO(json.dumps({"choices": [{"message": {"content": json.dumps(next(risposte))}}]}))
+
+    monkeypatch.setenv("INFOMANIAK_API_TOKEN", "fittizio")
+    monkeypatch.setenv("INFOMANIAK_PRODUCT_ID", "123")
+    monkeypatch.setattr(modulo, "build_opener", lambda *_: Servizio())
+    bozza = modulo.proponi_comunita(MaterialeProgetto(
+        testo="Il venerdì dalle 19 alle 21 con due educatori. Film e cene.", fonti=[]))
+    assert len(richieste) == 2
+    correzione = json.loads(richieste[1]["messages"][1]["content"])
+    assert list(correzione["correzioni_mirate"]) == ["attivita"]
+    assert bozza["valori"]["titolo"] == "Venerdì insieme"
+    assert bozza["azioni"][0]["titolo"] == "Cinema e cene condivise"
+    assert bozza["domande"] == ["Quanti incontri prevedi complessivamente?"]
