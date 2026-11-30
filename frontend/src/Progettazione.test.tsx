@@ -69,4 +69,16 @@ it("compila un format e invia al backend voci e azioni del progetto", async () =
   expect(await screen.findByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("Doposcuola");
   expect(screen.getByRole("textbox", { name: /^Titolo azione/ })).toHaveValue("Laboratorio");
   expect(screen.getByLabelText("Importo (€)")).toHaveValue(100);
+
+  const conferma = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  fireEvent.click(screen.getByRole("button", { name: "Ricomincia da zero" }));
+  expect(screen.getByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("Doposcuola");
+
+  fireEvent.click(screen.getByRole("button", { name: "Ricomincia da zero" }));
+  expect(conferma).toHaveBeenLastCalledWith(expect.stringContaining("Perderai tutti i dati"));
+  expect(screen.getByRole("textbox", { name: /^Titolo ·/ })).toHaveValue("");
+  expect(screen.queryByRole("textbox", { name: /^Titolo azione/ })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Importo (€)")).not.toBeInTheDocument();
+  expect(JSON.parse(window.sessionStorage.getItem("appunti-lab:bozza:progetto_comunita:1") ?? "{}"))
+    .toMatchObject({ valori: {}, azioni: {} });
 });
