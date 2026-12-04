@@ -1,0 +1,1188 @@
+{
+  "components": {
+    "schemas": {
+      "Azioni": {
+        "additionalProperties": false,
+        "description": "Un blocco ripetibile: ogni azione ha gli stessi campi (titolo, proposta...).",
+        "properties": {
+          "campi": {
+            "items": {
+              "$ref": "#/components/schemas/Campo"
+            },
+            "minItems": 1,
+            "title": "Campi",
+            "type": "array"
+          },
+          "campo_titolo": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Campo Titolo",
+            "type": "string"
+          },
+          "etichetta": {
+            "title": "Etichetta",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "minimo": {
+            "default": 1,
+            "minimum": 0.0,
+            "title": "Minimo",
+            "type": "integer"
+          },
+          "numerate": {
+            "default": true,
+            "title": "Numerate",
+            "type": "boolean"
+          },
+          "tipo": {
+            "const": "azioni",
+            "default": "azioni",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "etichetta",
+          "campi",
+          "campo_titolo"
+        ],
+        "title": "Azioni",
+        "type": "object"
+      },
+      "Campo": {
+        "additionalProperties": false,
+        "description": "Un campo da compilare.\n\n``resa`` dice come appare nel DOCX:\n\n* ``cella``: etichetta in grassetto e sotto una tabella a una cella, come nei\n  moduli del Comune;\n* ``paragrafo``: etichetta come titoletto (se ``mostra_etichetta``) e testo sotto;\n* ``in_linea``: etichetta in grassetto all'inizio dello stesso paragrafo;\n* ``titolo``: il valore diventa il titolo del documento.",
+        "properties": {
+          "allineamento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sinistra",
+                  "centro",
+                  "destra"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allineamento"
+          },
+          "etichetta": {
+            "title": "Etichetta",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "mostra_etichetta": {
+            "default": true,
+            "title": "Mostra Etichetta",
+            "type": "boolean"
+          },
+          "natura": {
+            "enum": [
+              "anagrafico",
+              "contenuto"
+            ],
+            "title": "Natura",
+            "type": "string"
+          },
+          "obbligatorio": {
+            "default": true,
+            "title": "Obbligatorio",
+            "type": "boolean"
+          },
+          "resa": {
+            "default": "cella",
+            "enum": [
+              "cella",
+              "paragrafo",
+              "in_linea",
+              "titolo"
+            ],
+            "title": "Resa",
+            "type": "string"
+          },
+          "righe_vuote": {
+            "default": 1,
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Righe Vuote",
+            "type": "integer"
+          },
+          "suggerimento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggerimento"
+          },
+          "tipo": {
+            "const": "campo",
+            "default": "campo",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "etichetta",
+          "natura"
+        ],
+        "title": "Campo",
+        "type": "object"
+      },
+      "Compilazione": {
+        "additionalProperties": false,
+        "properties": {
+          "azioni": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "title": "Azioni",
+            "type": "object"
+          },
+          "formato_id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Formato Id",
+            "type": "string"
+          },
+          "quadro_economico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatiQuadro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valori": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Valori",
+            "type": "object"
+          },
+          "versione_formato": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versione Formato"
+          }
+        },
+        "required": [
+          "formato_id"
+        ],
+        "title": "Compilazione",
+        "type": "object"
+      },
+      "DatiQuadro": {
+        "additionalProperties": false,
+        "properties": {
+          "massimale": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massimale"
+          },
+          "nota_costi_diretti": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Costi Diretti"
+          },
+          "percentuale_gestione": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentuale Gestione"
+          },
+          "percentuale_iva": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentuale Iva"
+          },
+          "voci": {
+            "items": {
+              "$ref": "#/components/schemas/Voce"
+            },
+            "title": "Voci",
+            "type": "array"
+          }
+        },
+        "title": "DatiQuadro",
+        "type": "object"
+      },
+      "Firme": {
+        "additionalProperties": false,
+        "description": "Spazi per le firme, affiancati su una riga (parte fissa).",
+        "properties": {
+          "colonne": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Colonne",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "firme",
+            "default": "firme",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "colonne"
+        ],
+        "title": "Firme",
+        "type": "object"
+      },
+      "Formato": {
+        "additionalProperties": false,
+        "properties": {
+          "descrizione": {
+            "default": "",
+            "title": "Descrizione",
+            "type": "string"
+          },
+          "elementi": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "azioni": "#/components/schemas/Azioni",
+                  "campo": "#/components/schemas/Campo",
+                  "firme": "#/components/schemas/Firme",
+                  "fisso": "#/components/schemas/ParteFissa",
+                  "quadro_economico": "#/components/schemas/QuadroEconomico"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ParteFissa"
+                },
+                {
+                  "$ref": "#/components/schemas/Campo"
+                },
+                {
+                  "$ref": "#/components/schemas/Azioni"
+                },
+                {
+                  "$ref": "#/components/schemas/QuadroEconomico"
+                },
+                {
+                  "$ref": "#/components/schemas/Firme"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Elementi",
+            "type": "array"
+          },
+          "ente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ente"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "obbligatorio": {
+            "default": false,
+            "title": "Obbligatorio",
+            "type": "boolean"
+          },
+          "riservatezza": {
+            "enum": [
+              "generale",
+              "interno",
+              "caso"
+            ],
+            "title": "Riservatezza",
+            "type": "string"
+          },
+          "tipologia": {
+            "enum": [
+              "individuale",
+              "gruppo",
+              "comunita",
+              "percorso"
+            ],
+            "title": "Tipologia",
+            "type": "string"
+          },
+          "versione": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Versione",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipologia",
+          "riservatezza",
+          "elementi"
+        ],
+        "title": "Formato",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ParteFissa": {
+        "additionalProperties": false,
+        "description": "Testo che fa parte del format e non si compila (intestazione, consensi...).",
+        "properties": {
+          "allineamento": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sinistra",
+                  "centro",
+                  "destra"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allineamento"
+          },
+          "altezza_immagine_mm": {
+            "default": 22,
+            "maximum": 80.0,
+            "minimum": 5.0,
+            "title": "Altezza Immagine Mm",
+            "type": "integer"
+          },
+          "grassetto": {
+            "default": false,
+            "title": "Grassetto",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "immagine": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]*\\.(png|jpg|jpeg)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Immagine"
+          },
+          "stile": {
+            "default": "paragrafo",
+            "enum": [
+              "intestazione",
+              "titolo",
+              "paragrafo",
+              "nota"
+            ],
+            "title": "Stile",
+            "type": "string"
+          },
+          "testo": {
+            "title": "Testo",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "fisso",
+            "default": "fisso",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "testo"
+        ],
+        "title": "ParteFissa",
+        "type": "object"
+      },
+      "QuadroEconomico": {
+        "additionalProperties": false,
+        "description": "Posizione e parametri predefiniti del quadro economico.",
+        "properties": {
+          "descrizione_gestione": {
+            "default": "Ipotesi {percentuale}% sui costi diretti",
+            "title": "Descrizione Gestione",
+            "type": "string"
+          },
+          "descrizione_iva": {
+            "default": "{percentuale}% sull'intero subtotale",
+            "title": "Descrizione Iva",
+            "type": "string"
+          },
+          "etichetta": {
+            "default": "Quadro economico",
+            "title": "Etichetta",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "percentuale_gestione": {
+            "default": "5",
+            "title": "Percentuale Gestione",
+            "type": "string"
+          },
+          "percentuale_iva": {
+            "default": "5",
+            "title": "Percentuale Iva",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "quadro_economico",
+            "default": "quadro_economico",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "QuadroEconomico",
+        "type": "object"
+      },
+      "RigaCalcolata": {
+        "properties": {
+          "azione": {
+            "title": "Azione",
+            "type": "string"
+          },
+          "criterio": {
+            "title": "Criterio",
+            "type": "string"
+          },
+          "gruppo": {
+            "title": "Gruppo",
+            "type": "string"
+          },
+          "importo": {
+            "title": "Importo",
+            "type": "string"
+          },
+          "risorsa": {
+            "title": "Risorsa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gruppo",
+          "azione",
+          "risorsa",
+          "criterio",
+          "importo"
+        ],
+        "title": "RigaCalcolata",
+        "type": "object"
+      },
+      "RisultatoQuadro": {
+        "properties": {
+          "avvisi": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avvisi",
+            "type": "array"
+          },
+          "descrizione_costi_diretti": {
+            "title": "Descrizione Costi Diretti",
+            "type": "string"
+          },
+          "descrizione_gestione": {
+            "title": "Descrizione Gestione",
+            "type": "string"
+          },
+          "descrizione_iva": {
+            "title": "Descrizione Iva",
+            "type": "string"
+          },
+          "disponibilita": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disponibilita"
+          },
+          "gestione": {
+            "title": "Gestione",
+            "type": "string"
+          },
+          "iva": {
+            "title": "Iva",
+            "type": "string"
+          },
+          "massimale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Massimale"
+          },
+          "ore_educative": {
+            "title": "Ore Educative",
+            "type": "string"
+          },
+          "ore_specialistiche": {
+            "title": "Ore Specialistiche",
+            "type": "string"
+          },
+          "percentuale_gestione": {
+            "title": "Percentuale Gestione",
+            "type": "string"
+          },
+          "percentuale_iva": {
+            "title": "Percentuale Iva",
+            "type": "string"
+          },
+          "righe": {
+            "items": {
+              "$ref": "#/components/schemas/RigaCalcolata"
+            },
+            "title": "Righe",
+            "type": "array"
+          },
+          "subtotale": {
+            "title": "Subtotale",
+            "type": "string"
+          },
+          "supera_massimale": {
+            "title": "Supera Massimale",
+            "type": "boolean"
+          },
+          "totale": {
+            "title": "Totale",
+            "type": "string"
+          },
+          "totale_costi_diretti": {
+            "title": "Totale Costi Diretti",
+            "type": "string"
+          },
+          "totali_azione": {
+            "items": {
+              "$ref": "#/components/schemas/TotaleAzione"
+            },
+            "title": "Totali Azione",
+            "type": "array"
+          }
+        },
+        "required": [
+          "righe",
+          "totali_azione",
+          "ore_educative",
+          "ore_specialistiche",
+          "descrizione_costi_diretti",
+          "totale_costi_diretti",
+          "percentuale_gestione",
+          "descrizione_gestione",
+          "gestione",
+          "subtotale",
+          "percentuale_iva",
+          "descrizione_iva",
+          "iva",
+          "totale",
+          "massimale",
+          "disponibilita",
+          "supera_massimale",
+          "avvisi"
+        ],
+        "title": "RisultatoQuadro",
+        "type": "object"
+      },
+      "TotaleAzione": {
+        "properties": {
+          "etichetta": {
+            "title": "Etichetta",
+            "type": "string"
+          },
+          "gruppo": {
+            "title": "Gruppo",
+            "type": "string"
+          },
+          "totale": {
+            "title": "Totale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gruppo",
+          "etichetta",
+          "totale"
+        ],
+        "title": "TotaleAzione",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Voce": {
+        "additionalProperties": false,
+        "description": "Una riga del quadro economico.\n\nO ``ore`` e ``tariffa`` (l'importo lo calcola il programma), oppure un\n``importo`` forfettario (una quota, un preventivo). Mai entrambi.",
+        "properties": {
+          "azione": {
+            "description": "Nome mostrato in tabella, es. '3) Vitamine'",
+            "minLength": 1,
+            "title": "Azione",
+            "type": "string"
+          },
+          "categoria_ore": {
+            "anyOf": [
+              {
+                "enum": [
+                  "educative",
+                  "specialistiche"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria Ore"
+          },
+          "criterio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criterio"
+          },
+          "gruppo": {
+            "description": "Azione a cui sommare la voce, es. '3'",
+            "minLength": 1,
+            "title": "Gruppo",
+            "type": "string"
+          },
+          "importo": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Importo"
+          },
+          "ore": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ore"
+          },
+          "risorsa": {
+            "minLength": 1,
+            "title": "Risorsa",
+            "type": "string"
+          },
+          "tariffa": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariffa"
+          }
+        },
+        "required": [
+          "gruppo",
+          "azione",
+          "risorsa"
+        ],
+        "title": "Voce",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Appunti Lab",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/archivio": {
+      "get": {
+        "operationId": "elenca_api_archivio_get",
+        "parameters": [
+          {
+            "description": "Cartella relativa alla radice di Appunti",
+            "in": "query",
+            "name": "percorso",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Cartella relativa alla radice di Appunti",
+              "title": "Percorso",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Elenca Api Archivio Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Elenca"
+      }
+    },
+    "/api/archivio/file": {
+      "get": {
+        "operationId": "leggi_api_archivio_file_get",
+        "parameters": [
+          {
+            "description": "File relativo alla radice di Appunti",
+            "in": "query",
+            "name": "percorso",
+            "required": true,
+            "schema": {
+              "description": "File relativo alla radice di Appunti",
+              "title": "Percorso",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Leggi Api Archivio File Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leggi"
+      }
+    },
+    "/api/formati": {
+      "get": {
+        "operationId": "elenca_formati_api_formati_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Elenca Formati Api Formati Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Elenca Formati",
+        "tags": [
+          "format"
+        ]
+      }
+    },
+    "/api/formati/{formato_id}": {
+      "get": {
+        "operationId": "dettaglio_formato_api_formati__formato_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "formato_id",
+            "required": true,
+            "schema": {
+              "title": "Formato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Formato"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dettaglio Formato",
+        "tags": [
+          "format"
+        ]
+      }
+    },
+    "/api/formati/{formato_id}/docx": {
+      "post": {
+        "operationId": "scarica_docx_api_formati__formato_id__docx_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "formato_id",
+            "required": true,
+            "schema": {
+              "title": "Formato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Compilazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            },
+            "description": "Il documento Word generato (byte del file DOCX)."
+          },
+          "422": {
+            "description": "Compilazione non valida: `detail.errori` elenca i problemi."
+          }
+        },
+        "summary": "Scarica Docx",
+        "tags": [
+          "format"
+        ]
+      }
+    },
+    "/api/formati/{formato_id}/quadro-economico": {
+      "post": {
+        "operationId": "calcola_quadro_api_formati__formato_id__quadro_economico_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "formato_id",
+            "required": true,
+            "schema": {
+              "title": "Formato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatiQuadro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RisultatoQuadro"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calcola Quadro",
+        "tags": [
+          "format"
+        ]
+      }
+    },
+    "/api/formati/{formato_id}/verifica": {
+      "post": {
+        "operationId": "verifica_compilazione_api_formati__formato_id__verifica_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "formato_id",
+            "required": true,
+            "schema": {
+              "title": "Formato Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Compilazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verifica Compilazione Api Formati  Formato Id  Verifica Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verifica Compilazione",
+        "tags": [
+          "format"
+        ]
+      }
+    },
+    "/api/salute": {
+      "get": {
+        "operationId": "salute_api_salute_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Salute Api Salute Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Salute"
+      }
+    }
+  }
+}

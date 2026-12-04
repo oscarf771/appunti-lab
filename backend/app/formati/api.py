@@ -108,7 +108,14 @@ def verifica_compilazione(formato_id: str, comp: Compilazione) -> dict:
     return {"avvisi": _compilazione(_formato(formato_id), comp)}
 
 
-@router.post("/{formato_id}/docx")
+@router.post(
+    "/{formato_id}/docx",
+    response_class=Response,
+    responses={
+        200: {"content": {MIME_DOCX: {}}, "description": "Il documento Word generato (byte del file DOCX)."},
+        422: {"description": "Compilazione non valida: `detail.errori` elenca i problemi."},
+    },
+)
 def scarica_docx(formato_id: str, comp: Compilazione) -> Response:
     formato = _formato(formato_id)
     _compilazione(formato, comp)

@@ -1,0 +1,22 @@
+{
+  "formati": [
+    {
+      "descrizione": "Scheda individuale del Comune (simile a un PEI). Ogni campo è un'etichetta seguita da una tabella a una cella. I dati anagrafici li compila Oscar e non escono mai.",
+      "ente": "Comune di San Pietro in Cariano",
+      "id": "accompagnamento_educativo",
+      "nome": "Progetto di accompagnamento educativo",
+      "riservatezza": "caso",
+      "tipologia": "individuale",
+      "versione": 1
+    },
+    {
+      "descrizione": "Proposta argomentata di utilizzo di un fondo: oggetto, premessa, azioni numerate con proposta e beneficiari, quadro economico calcolato dal programma, luogo e data, firma del servizio. Ricavato da «Educativo Limited Edition 2026».",
+      "ente": null,
+      "id": "progetto_comunita",
+      "nome": "Progetto per la comunità con quadro economico",
+      "riservatezza": "generale",
+      "tipologia": "comunita",
+      "versione": 1
+    }
+  ]
+}

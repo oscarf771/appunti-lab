@@ -1,0 +1,137 @@
+{
+  "descrizione": "Proposta argomentata di utilizzo di un fondo: oggetto, premessa, azioni numerate con proposta e beneficiari, quadro economico calcolato dal programma, luogo e data, firma del servizio. Ricavato da «Educativo Limited Edition 2026».",
+  "elementi": [
+    {
+      "allineamento": null,
+      "etichetta": "Titolo del progetto",
+      "id": "titolo",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "titolo",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "Oggetto:",
+      "id": "oggetto",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "in_linea",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "Premessa",
+      "id": "premessa",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "paragrafo",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "campi": [
+        {
+          "allineamento": null,
+          "etichetta": "Titolo dell'azione",
+          "id": "titolo",
+          "mostra_etichetta": false,
+          "natura": "contenuto",
+          "obbligatorio": true,
+          "resa": "paragrafo",
+          "righe_vuote": 1,
+          "suggerimento": null,
+          "tipo": "campo"
+        },
+        {
+          "allineamento": null,
+          "etichetta": "Proposta",
+          "id": "proposta",
+          "mostra_etichetta": false,
+          "natura": "contenuto",
+          "obbligatorio": true,
+          "resa": "paragrafo",
+          "righe_vuote": 1,
+          "suggerimento": "Cosa si propone, ore e costi ipotizzati. Distinguere sempre le stime dai dati certi.",
+          "tipo": "campo"
+        },
+        {
+          "allineamento": null,
+          "etichetta": "Beneficeranno direttamente di questa azione:",
+          "id": "beneficiari",
+          "mostra_etichetta": true,
+          "natura": "contenuto",
+          "obbligatorio": true,
+          "resa": "in_linea",
+          "righe_vuote": 1,
+          "suggerimento": null,
+          "tipo": "campo"
+        }
+      ],
+      "campo_titolo": "titolo",
+      "etichetta": "Azioni",
+      "id": "azioni",
+      "minimo": 1,
+      "numerate": true,
+      "tipo": "azioni"
+    },
+    {
+      "descrizione_gestione": "Ipotesi {percentuale}% sui costi diretti",
+      "descrizione_iva": "Simulazione del {percentuale}% sull'intero subtotale",
+      "etichetta": "Quadro economico di dettaglio",
+      "id": "quadro_economico",
+      "percentuale_gestione": "5",
+      "percentuale_iva": "5",
+      "tipo": "quadro_economico"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "Luogo e data",
+      "id": "luogo_data",
+      "mostra_etichetta": false,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "paragrafo",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": "destra",
+      "altezza_immagine_mm": 22,
+      "grassetto": false,
+      "id": "servizio",
+      "immagine": null,
+      "stile": "paragrafo",
+      "testo": "Servizio Educativo Territoriale",
+      "tipo": "fisso"
+    },
+    {
+      "allineamento": "destra",
+      "etichetta": "Firmatari",
+      "id": "firmatari",
+      "mostra_etichetta": false,
+      "natura": "anagrafico",
+      "obbligatorio": false,
+      "resa": "paragrafo",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    }
+  ],
+  "ente": null,
+  "id": "progetto_comunita",
+  "nome": "Progetto per la comunità con quadro economico",
+  "obbligatorio": false,
+  "riservatezza": "generale",
+  "tipologia": "comunita",
+  "versione": 1
+}

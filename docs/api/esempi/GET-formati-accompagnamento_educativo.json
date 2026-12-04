@@ -1,0 +1,200 @@
+{
+  "descrizione": "Scheda individuale del Comune (simile a un PEI). Ogni campo è un'etichetta seguita da una tabella a una cella. I dati anagrafici li compila Oscar e non escono mai.",
+  "elementi": [
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": false,
+      "id": "intestazione",
+      "immagine": "stemma-san-pietro-in-cariano.png",
+      "stile": "intestazione",
+      "testo": "COMUNE DI SAN PIETRO IN CARIANO\nPROVINCIA DI VERONA",
+      "tipo": "fisso"
+    },
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": false,
+      "id": "contatti_ente",
+      "immagine": null,
+      "stile": "nota",
+      "testo": "V. Chopin, n° 3 · Tel. 045-6832111 · Fax 045-6801268 · P. I. 00261520233\nwww.comune.sanpietroincariano.vr.it · protocollo@comune.sanpietroincariano.vr.it · PEC: sanpietroincariano.vr@cert.ip-veneto.net",
+      "tipo": "fisso"
+    },
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": false,
+      "id": "titolo",
+      "immagine": null,
+      "stile": "titolo",
+      "testo": "PROGETTO DI ACCOMPAGNAMENTO EDUCATIVO",
+      "tipo": "fisso"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "NOME E COGNOME",
+      "id": "nome_cognome",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "DATA DI NASCITA E LUOGO",
+      "id": "nascita",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "INDIRIZZO DI RESIDENZA",
+      "id": "residenza",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "NOME E COGNOME GENITORI",
+      "id": "genitori",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "NUMERO DI TELEFONO",
+      "id": "telefono",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "OBIETTIVI",
+      "id": "obiettivi",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 4,
+      "suggerimento": "Obiettivi del percorso, se possibile con indicatori osservabili.",
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "ATTIVITÀ",
+      "id": "attivita",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 4,
+      "suggerimento": "Attività educative previste e modalità di lavoro.",
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "MONITORAGGIO",
+      "id": "monitoraggio",
+      "mostra_etichetta": true,
+      "natura": "contenuto",
+      "obbligatorio": true,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": "Tempi e strumenti di verifica (es. semestrale).",
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "EDUCATORE",
+      "id": "educatore",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": false,
+      "resa": "cella",
+      "righe_vuote": 1,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "etichetta": "GIORNI, ORA E LUOGO SVOLGIMENTO ATTIVITÀ EDUCATIVE",
+      "id": "giorni_ora_luogo",
+      "mostra_etichetta": true,
+      "natura": "anagrafico",
+      "obbligatorio": false,
+      "resa": "cella",
+      "righe_vuote": 2,
+      "suggerimento": null,
+      "tipo": "campo"
+    },
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": true,
+      "id": "consenso_scuola",
+      "immagine": null,
+      "stile": "paragrafo",
+      "testo": "La famiglia autorizza i servizi socio-educativi a comunicare con la scuola al fine di ottimizzare l'intervento educativo.",
+      "tipo": "fisso"
+    },
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": true,
+      "id": "consenso_privacy",
+      "immagine": null,
+      "stile": "paragrafo",
+      "testo": "Si autorizza il trattamento dei dati personali.\nL'informativa completa si trova sul sito del Comune, resa in ossequio all'art. 13 del Regolamento 2016/679 (GDPR), ai sensi dell'art. 13 del d.lgs. n. 196/2003 (Codice in materia di protezione dei dati personali) ed è relativa a tutti i dati personali trattati.\nhttps://www.comune.sanpietroincariano.vr.it/privacy-policy",
+      "tipo": "fisso"
+    },
+    {
+      "colonne": [
+        "Luogo e data",
+        "Firma dei genitori"
+      ],
+      "id": "firme_famiglia",
+      "tipo": "firme"
+    },
+    {
+      "allineamento": null,
+      "altezza_immagine_mm": 22,
+      "grassetto": false,
+      "id": "firma_servizio",
+      "immagine": null,
+      "stile": "paragrafo",
+      "testo": "Per il servizio socio-educativo territoriale ______________________________",
+      "tipo": "fisso"
+    }
+  ],
+  "ente": "Comune di San Pietro in Cariano",
+  "id": "accompagnamento_educativo",
+  "nome": "Progetto di accompagnamento educativo",
+  "obbligatorio": true,
+  "riservatezza": "caso",
+  "tipologia": "individuale",
+  "versione": 1
+}
